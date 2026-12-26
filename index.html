@@ -392,7 +392,6 @@ function generateBanner(){
   }
   $('#bnOut').scrollIntoView({behavior:'smooth',block:'start'});
 }
-/* Paleta determinista para diferenciar visualmente cada app core */
 function appColor(name){
   const palettes=[
     {bg:'#e8f4fd',border:'#0891b2',accent:'#0891b2'},
@@ -411,34 +410,19 @@ function appColor(name){
 function appCard(app){
   const c=appColor(app.app);
   const initial=String(app.app||'?').trim().charAt(0).toUpperCase();
-  return `<!--[if mso]>
-<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
-  style="mso-fit-shape-to-text:yes;width:298px;v-text-anchor:top;"
-  arcsize="3.4%" fillcolor="${c.bg}" stroke="t" strokecolor="${c.border}" strokeweight="1px">
-<w:anchorlock/>
-<center>
-<![endif]-->
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${c.border};border-radius:10px;background:${c.bg}">
-    <tr>
-      <td style="padding:10px 12px;vertical-align:middle">
-        <table cellpadding="0" cellspacing="0" border="0" width="100%">
-          <tr>
-            <td width="32" style="width:32px;vertical-align:middle">
-              <div style="width:30px;height:30px;border-radius:8px;background:${c.accent};color:#ffffff;text-align:center;font-size:13px;font-weight:700;line-height:30px;font-family:'Segoe UI',Arial,sans-serif">${e(initial)}</div>
-            </td>
-            <td style="padding-left:10px;vertical-align:middle">
-              <div style="font-size:13px;font-weight:700;color:#0a1a3c;line-height:1.25;font-family:'Segoe UI',Arial,sans-serif">${e(app.app)}</div>
-              <div style="font-size:9px;color:${c.accent};font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-top:3px;font-family:'Segoe UI',Arial,sans-serif">APP CORE</div>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
-<!--[if mso]>
-</center>
-</v:roundrect>
-<![endif]-->`;
+  return `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${c.border};border-radius:10px;background:${c.bg}">
+    <tr><td style="padding:10px 12px;vertical-align:middle">
+      <table cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+        <td width="32" style="width:32px;vertical-align:middle">
+          <div style="width:30px;height:30px;border-radius:8px;background:${c.accent};color:#ffffff;text-align:center;font-size:13px;font-weight:700;line-height:30px;font-family:'Segoe UI',Arial,sans-serif">${e(initial)}</div>
+        </td>
+        <td style="padding-left:10px;vertical-align:middle">
+          <div style="font-size:13px;font-weight:700;color:#0a1a3c;line-height:1.25;font-family:'Segoe UI',Arial,sans-serif">${e(app.app)}</div>
+          <div style="font-size:9px;color:${c.accent};font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:3px;font-family:'Segoe UI',Arial,sans-serif">APP CORE</div>
+        </td>
+      </tr></table>
+    </td></tr>
+  </table>`;
 }
 function buildBannerHTML(u,apps,tipo,opts){
   const isAlta=tipo=='alta';
@@ -447,17 +431,13 @@ function buildBannerHTML(u,apps,tipo,opts){
   const sectionTitle=isAlta?'ALTAS (COMMISSION)':'RETIROS (DECOMMISSION)';
   const itemTitle=isAlta?'Alta (Commission) | App core':'Baja (Decommission) | App core';
   const fecha=opts.fechaEfectiva||today();
-  /* Apps en cuadrícula 2 columnas */
   let appsRows='';
   for(let i=0;i<apps.length;i+=2){
     const a1=apps[i], a2=apps[i+1];
-    appsRows+='<tr>';
-    appsRows+='<td width="50%" style="padding:0 6px 10px 0;vertical-align:top">'+appCard(a1)+'</td>';
-    appsRows+=(a2?'<td width="50%" style="padding:0 0 10px 6px;vertical-align:top">'+appCard(a2)+'</td>':'<td width="50%"></td>');
-    appsRows+='</tr>';
+    appsRows+='<tr><td width="50%" style="padding:0 6px 10px 0;vertical-align:top">'+appCard(a1)+'</td>'
+      +(a2?'<td width="50%" style="padding:0 0 10px 6px;vertical-align:top">'+appCard(a2)+'</td>':'<td width="50%"></td>')+'</tr>';
   }
-  /* Bloque de detalle etiqueta/valor */
-  const detail=(label,value)=>`<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#5a6f96;font-weight:700;font-family:'Segoe UI',Arial,sans-serif">${label}</div><div style="font-size:13px;color:#0a1a3c;font-weight:600;margin-top:4px;font-family:'Segoe UI',Arial,sans-serif">${e(value||'-')}</div>`;
+  const detail=(label,value)=>`<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#5a6f96;font-weight:700;font-family:'Segoe UI',Arial,sans-serif">${label}</div><div style="font-size:13px;color:#0a1a3c;font-weight:600;margin-top:4px;font-family:'Segoe UI',Arial,sans-serif">${e(value||'-')}</div>`;
   return `<!DOCTYPE html>
 <html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - ${e(u.nombre)}</title></head>
 <body style="margin:0;padding:0;background:#eef3fb;font-family:'Segoe UI',Arial,sans-serif;color:#0a1a3c">
@@ -466,59 +446,56 @@ function buildBannerHTML(u,apps,tipo,opts){
 <!--[if mso]>
 <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
   style="mso-fit-shape-to-text:yes;width:680px;v-text-anchor:top;"
-  arcsize="2.35%" fillcolor="#ffffff" stroke="f">
+  arcsize="3%" fillcolor="#ffffff" stroke="t" strokecolor="#d6e0f2" strokeweight="1px">
 <w:anchorlock/>
 <center>
 <![endif]-->
-<table width="680" cellpadding="0" cellspacing="0" border="0" style="max-width:680px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(11,31,77,0.12)">
+<!--[if !mso]><!-->
+<table width="680" cellpadding="0" cellspacing="0" border="0" style="max-width:680px;width:100%;background:#ffffff;border:1px solid #d6e0f2;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(11,31,77,0.12)">
+<!--<![endif]-->
+<!--[if mso]>
+<table width="680" cellpadding="0" cellspacing="0" border="0" style="width:680px;background:transparent">
+<![endif]-->
 
-  <tr><td style="background:#0b1f4d;padding:22px 32px;border-radius:16px 16px 0 0">
-    <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="color:#ffffff;font-size:17px;font-weight:700;letter-spacing:-0.01em;font-family:Sora,'Segoe UI',Arial,sans-serif">DERMAVAN | Tecnologías de la Información</td>
-      <td align="right"><span style="display:inline-block;padding:6px 14px;border-radius:99px;background:${color};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.08em">${isAlta?'ALTA':'BAJA'}</span></td>
-    </tr></table>
-  </td></tr>
-  <tr><td style="background:${color};height:4px;line-height:0;font-size:0">&nbsp;</td></tr>
-
-  <tr><td style="padding:26px 32px 0">
-    <div style="font-size:26px;font-weight:700;color:#0a1a3c;letter-spacing:-0.02em;font-family:Sora,'Segoe UI',Arial,sans-serif;line-height:1.2">${title}</div>
-    <div style="font-size:13px;color:#5a6f96;margin-top:8px;font-family:'Segoe UI',Arial,sans-serif">1 movimiento(s) &nbsp;|&nbsp; ${apps.length} activo(s) &nbsp;&ndash;&nbsp; ${fd(fecha)}</div>
-  </td></tr>
-
-  <tr><td style="padding:20px 32px 0">
-    <table width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr><td style="padding:16px 20px;background:#f4f8ff;border-radius:12px;border-left:4px solid #2457e6">
-        <p style="margin:0 0 6px;font-size:13px;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif"><b>Estimado Equipo:</b></p>
-        <p style="margin:0;font-size:13px;color:#3a4a68;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif">Les informo los movimientos programados por Tecnologías de la Información. Pedimos tomar las previsiones necesarias según la fecha y el impacto indicados.</p>
+  <tr><td style="padding:18px 22px 0">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0b1f4d;border-radius:14px">
+      <tr><td style="padding:18px 22px">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td style="color:#ffffff;font-size:16px;font-weight:700;font-family:Sora,'Segoe UI',Arial,sans-serif">DERMAVAN | Tecnologías de la Información</td>
+          <td align="right"><span style="display:inline-block;padding:6px 14px;border-radius:99px;background:${color};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:.08em">${isAlta?'ALTA':'BAJA'}</span></td>
+        </tr></table>
       </td></tr>
     </table>
   </td></tr>
 
-  <tr><td style="padding:24px 32px 0">
+  <tr><td style="padding:22px 22px 0">
+    <div style="font-size:26px;font-weight:700;color:#0a1a3c;letter-spacing:-.02em;font-family:Sora,'Segoe UI',Arial,sans-serif;line-height:1.2">${title}</div>
+    <div style="font-size:13px;color:#5a6f96;margin-top:8px;font-family:'Segoe UI',Arial,sans-serif">1 movimiento(s) &nbsp;|&nbsp; ${apps.length} activo(s) &nbsp;&ndash;&nbsp; ${fd(fecha)}</div>
+  </td></tr>
+
+  <tr><td style="padding:18px 22px 0">
     <table width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr>
-        <td style="border-bottom:2px solid ${color};padding:0 0 10px 0">
-          <span style="font-size:12px;font-weight:700;color:${color};letter-spacing:0.1em;text-transform:uppercase;font-family:'Segoe UI',Arial,sans-serif">${sectionTitle}</span>
-        </td>
-      </tr>
+      <tr><td style="padding:16px 20px;background:#f4f8ff;border-radius:12px;border-left:4px solid #2457e6">
+        <p style="margin:0 0 6px;font-size:13px;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif"><b>Estimado Equipo:</b></p>
+        <p style="margin:0;font-size:13px;color:#3a4a68;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif">Confirmo con gusto, cambio(s) solicitado(s) por Recursos Humanos que ha(n) sido realizado(s):</p>
+      </td></tr>
     </table>
   </td></tr>
 
-  <tr><td style="padding:16px 32px 0">
+  <tr><td style="padding:22px 22px 0">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr><td style="border-bottom:2px solid ${color};padding:0 0 10px 0">
+        <span style="font-size:12px;font-weight:700;color:${color};letter-spacing:.1em;text-transform:uppercase;font-family:'Segoe UI',Arial,sans-serif">${sectionTitle}</span>
+      </td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:16px 22px 0">
     <div style="font-size:14px;font-weight:700;color:#0a1a3c;margin-bottom:12px;font-family:'Segoe UI',Arial,sans-serif">${itemTitle}</div>
-    <table width="100%" cellpadding="0" cellspacing="0" border="0">
-      ${appsRows}
-    </table>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0">${appsRows}</table>
   </td></tr>
 
-  <tr><td style="padding:14px 32px 0">
-<!--[if mso]>
-<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
-  style="mso-fit-shape-to-text:yes;width:616px;v-text-anchor:top;"
-  arcsize="1.95%" fillcolor="#ffffff" stroke="t" strokecolor="#e1e8f5" strokeweight="1px">
-<w:anchorlock/>
-<center>
-<![endif]-->
+  <tr><td style="padding:14px 22px 0">
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e1e8f5;border-radius:12px;border-collapse:separate;background:#ffffff">
       <tr>
         <td width="50%" style="padding:12px 14px;border-bottom:1px solid #e1e8f5;border-right:1px solid #e1e8f5;vertical-align:top">${detail('Descripción', opts.descripcion||u.nombre)}</td>
@@ -536,17 +513,11 @@ function buildBannerHTML(u,apps,tipo,opts){
         <td style="padding:12px 14px;border-bottom:1px solid #e1e8f5;border-right:1px solid #e1e8f5;vertical-align:top">${detail('Estado', opts.estadoMovimiento)}</td>
         <td style="padding:12px 14px;border-bottom:1px solid #e1e8f5;vertical-align:top">${detail('Impacto', opts.impacto)}</td>
       </tr>
-      <tr>
-        <td colspan="2" style="padding:12px 14px;vertical-align:top">${detail('Nota', opts.nota||'-')}</td>
-      </tr>
+      <tr><td colspan="2" style="padding:12px 14px;vertical-align:top">${detail('Nota', opts.nota||'-')}</td></tr>
     </table>
-<!--[if mso]>
-</center>
-</v:roundrect>
-<![endif]-->
   </td></tr>
 
-  <tr><td style="padding:24px 32px 28px">
+  <tr><td style="padding:22px 22px 26px">
     <div style="border-top:1px solid #d6e0f2;padding-top:18px;font-size:13px;color:#5a6f96;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif">
       Si tienes dudas, escríbenos a <a href="mailto:soporteti@dermavan.mx" style="color:#2457e6;text-decoration:none;font-weight:600">soporteti@dermavan.mx</a> o abre un ticket con Tecnologías de la Información.
     </div>
@@ -578,7 +549,7 @@ function buildBannerText(u,apps,tipo,opts){
   lines.push(`1 movimiento(s) | ${apps.length} activo(s) - ${fd(fecha)}`);
   lines.push('');
   lines.push('Estimado Equipo:');
-  lines.push('Les informo los movimientos programados por Tecnologías de la Información. Pedimos tomar las previsiones necesarias según la fecha y el impacto indicados.');
+  lines.push('Confirmo con gusto, cambio(s) solicitado(s) por Recursos Humanos que ha(n) sido realizado(s):');
   lines.push('');
   lines.push(sectionTitle);
   lines.push(`- ${itemTitle}`);
@@ -604,6 +575,33 @@ function buildBannerText(u,apps,tipo,opts){
   lines.push('DERMAVAN');
   return lines.join('\n');
 }
+
+const DEMO={
+ U:()=>[
+  {id:'U1',nombre:'Ana López',correo:'ana.lopez@dermavan.mx',puesto:'Gerente Regional de Ventas',depto:'Ventas',estadoRep:'Jalisco',tipo:'Empleado',fechaIngreso:'2023-02-14',jefe:'Carlos Ruiz',estado:'Activo',notas:''},
+  {id:'U2',nombre:'Carlos Ruiz',correo:'carlos.ruiz@dermavan.mx',puesto:'Director de Operaciones',depto:'Dirección General',estadoRep:'Ciudad de México',tipo:'Empleado',fechaIngreso:'2020-06-01',jefe:'',estado:'Activo',notas:''},
+  {id:'U3',nombre:'María Pérez',correo:'maria.perez@dermavan.mx',puesto:'Analista de Informática',depto:'IT',estadoRep:'Ciudad de México',tipo:'Empleado',fechaIngreso:'2022-09-10',jefe:'Carlos Ruiz',estado:'Activo',notas:''},
+  {id:'U4',nombre:'Jorge Díaz',correo:'jorge.diaz@dermavan.mx',puesto:'Asesor de Ventas',depto:'Ventas',estadoRep:'Nuevo León',tipo:'Empleado',fechaIngreso:'2024-01-22',jefe:'Ana López',estado:'Activo',notas:''},
+  {id:'U5',nombre:'Laura Gómez',correo:'laura.gomez@dermavan.mx',puesto:'Gerente de Mercadotecnia Digital',depto:'Mercadotecnia',estadoRep:'Puebla',tipo:'Empleado',fechaIngreso:'2021-03-15',jefe:'Carlos Ruiz',estado:'Suspendido',notas:''},
+  {id:'U6',nombre:'Pedro Sánchez',correo:'pedro.sanchez@dermavan.mx',puesto:'Contador',depto:'Finanzas',estadoRep:'Estado de México',tipo:'Empleado',fechaIngreso:'2019-11-05',jefe:'Carlos Ruiz',estado:'Baja',notas:''},
+  {id:'U7',nombre:'Sofía Ramírez',correo:'sofia.ramirez@dermavan.mx',puesto:'Asistente Medica',depto:'Dirección Médica',estadoRep:'Jalisco',tipo:'Practicante',fechaIngreso:'2024-08-01',jefe:'Ana López',estado:'Activo',notas:''},
+  {id:'U8',nombre:'Diego Torres',correo:'diego.torres@dermavan.mx',puesto:'Diseñador Sr.',depto:'Mercadotecnia',estadoRep:'Ciudad de México',tipo:'Externo',fechaIngreso:'2023-07-19',jefe:'Laura Gómez',estado:'Activo',notas:''}
+ ],
+ A:()=>[
+  {id:'A1',usuarioId:'U1',app:'CRM Harmony',cuenta:'ana.lopez',perfil:'Avanzado',estado:'Activo',fechaAlta:'2023-02-20',fechaRevision:'2026-06-01',notas:''},
+  {id:'A2',usuarioId:'U1',app:'SAP',cuenta:'ALOPEZ',perfil:'Estándar',estado:'Activo',fechaAlta:'2023-02-20',fechaRevision:'2026-06-01',notas:''},
+  {id:'A3',usuarioId:'U2',app:'SAP',cuenta:'CRUIZ',perfil:'Administrador',estado:'Activo',fechaAlta:'2020-06-10',fechaRevision:'2025-12-01',notas:''},
+  {id:'A4',usuarioId:'U2',app:'Power BI PRO',cuenta:'carlos.ruiz@dermavan.mx',perfil:'Administrador',estado:'Activo',fechaAlta:'2021-01-15',fechaRevision:'2025-11-01',notas:''},
+  {id:'A5',usuarioId:'U3',app:'Office 365 IPad',cuenta:'maria.perez@dermavan.mx',perfil:'Avanzado',estado:'Activo',fechaAlta:'2022-09-15',fechaRevision:'2026-03-01',notas:''},
+  {id:'A6',usuarioId:'U3',app:'Zoom',cuenta:'maria.perez',perfil:'Estándar',estado:'Activo',fechaAlta:'2022-09-15',fechaRevision:'2026-03-01',notas:''},
+  {id:'A7',usuarioId:'U4',app:'CRM Harmony',cuenta:'jorge.diaz',perfil:'Estándar',estado:'Activo',fechaAlta:'2024-01-25',fechaRevision:'2026-07-01',notas:''},
+  {id:'A8',usuarioId:'U5',app:'ADOBE Creative Cloud',cuenta:'laura.gomez@dermavan.mx',perfil:'Administrador',estado:'Suspendido',fechaAlta:'2021-03-20',fechaRevision:'2025-10-01',notas:''},
+  {id:'A9',usuarioId:'U6',app:'SAP',cuenta:'PSANCHEZ',perfil:'Estándar',estado:'Revocado',fechaAlta:'2019-11-10',fechaRevision:'2024-11-01',notas:''},
+  {id:'A10',usuarioId:'U7',app:'Correo Dermavan',cuenta:'sofia.ramirez@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:'2024-08-05',fechaRevision:'2026-02-01',notas:''},
+  {id:'A11',usuarioId:'U8',app:'Elementor PRO',cuenta:'diego.torres',perfil:'Avanzado',estado:'Activo',fechaAlta:'2023-07-25',fechaRevision:'2026-01-15',notas:''},
+  {id:'A12',usuarioId:'U8',app:'ADOBE Creative Cloud',cuenta:'diego.torres@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:'2023-07-25',fechaRevision:'2026-01-15',notas:''}
+ ]
+};
 
 const rdefs=()=>$('#rds').value=='A'?AF:UF;
 function repBuild(){const D=rdefs(),m=$('#rds').value;
@@ -658,12 +656,19 @@ function secRender(){$('#v-sec').innerHTML=`<div class="hd"><div><h2>Seguridad y
 <div class="cd s6"><h3>${ic('layers',18)} Conexión</h3><p class="mu" style="word-break:break-all">${S.demo?'Modo demo (sin conexión)':e(S.url)}</p><div class="ft"><button class="b" id="sdc">Desconectar este navegador</button></div></div></div>`;
  $('#ssv').onclick=()=>{C.co=$('#sco').value.trim()||'ABC2027';C.idle=+$('#sid').value;localStorage.setItem(K+'c',JSON.stringify(C));$('#co').textContent=C.co+(S.demo?' | DEMO':'');bump();secRender();toast('Ajustes guardados')};
  $('#sdc').onclick=()=>{if(confirm('¿Desconectar? Tendrás que pegar la URL otra vez.')){localStorage.removeItem(K+'u');S.url='';S.demo=false;lockNow()}};
- $('#spw').onclick=async()=>{if(S.demo)return toast('No disponible en modo demo');const c0=$('#s0').value,n1=$('#s1').value,n2=$('#s2').value;if(n1!=n2)return toast('Las contraseñas no coinciden');if(!pwOk(n1))return toast('Usa 12+ caracteres con mayúscula, minúscula y número');
-  const k0=await kd(c0,S.st.salt);if(k0.t!=S.tok)return toast('La contraseña actual no es correcta');const salt=b64(crypto.getRandomValues(new Uint8Array(16))),k1=await kd(n1,salt);let rows;
-  try{rows=await Promise.all(S.A.filter(a=>a.clave).map(async a=>({id:a.id,clave:await enc(await dec(a.clave,k0.ek),k1.ek)})))}catch(_){return toast('No se pudieron re-cifrar las contraseñas; no se hizo ningún cambio')}
-  const r=await call('passwd',{newToken:k1.t,newSalt:salt,rows});if(!r.ok)return toast('No se pudo cambiar la contraseña');rows.forEach(x=>{const a=S.A.find(z=>z.id==x.id);a.clave=x.clave});S.tok=k1.t;S.ek=k1.ek;S.st.salt=salt;secRender();toast('Contraseña maestra actualizada y credenciales re-cifradas')}}
-const DEMO={U(){const m=(n,c,p,d,s,t,f,es)=>({id:'U'+c,nombre:n,correo:c+'@abc2027.mx',puesto:p,depto:d,estadoRep:s,tipo:t,fechaIngreso:f,jefe:'',estado:es,notas:''});return[m('Ana Torres','ana','Analista de Finanzas','Finanzas','Jalisco','Empleado','2023-02-01','Activo'),m('Luis Herrera','luis','Gerente de Ventas','Ventas','Ciudad de México','Empleado','2021-06-15','Activo'),m('Marta Ruiz','marta','Médico auditor','Dirección Médica','Nuevo León','Empleado','2022-09-05','Activo'),m('Carlos Soto','carlos','Soporte TI','IT','Jalisco','Externo','2024-01-10','Suspendido'),m('Elena Vega','elena','Ejecutiva Comercial','Ventas','Puebla','Empleado','2020-03-20','Baja')]},
-A(){const a=(u,app,p,es,r)=>({id:'A'+u+app.length+p.length,usuarioId:'U'+u,app,cuenta:u+'@abc2027',perfil:p,estado:es,fechaAlta:'2024-01-01',fechaRevision:plus(r),notas:''});return[a('ana','SAP','Estándar','Activo',40),a('ana','Correo Dermavan','Estándar','Activo',120),a('luis','CRM Harmony','Administrador','Activo',-10),a('luis','Cotizador SAP','Avanzado','Activo',15),a('luis','Correo Dermavan','Estándar','Activo',200),a('marta','Correo Gmail control médico','Avanzado','Activo',60),a('marta','DermavanLab','Solo lectura','Activo',90),a('carlos','SAP','Administrador','Activo',25),a('carlos','Biométrico','Administrador','Suspendido',100),a('elena','CRM Harmony','Estándar','Activo',5)]}};
-$('#dg').addEventListener('close',()=>{clearTimeout(credT);$('#dg').innerHTML=''});
-icons();theme(localStorage.getItem(K+'t')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));boot();
+ $('#spw').onclick=async()=>{
+  if(S.demo)return toast('No disponible en modo demo');
+  const c0=$('#s0').value,n1=$('#s1').value,n2=$('#s2').value;
+  if(n1!=n2)return toast('Las contraseñas no coinciden');
+  if(!pwOk(n1))return toast('Usa 12+ caracteres con mayúscula, minúscula y número');
+  const kk=await kd(c0,S.st.salt);
+  if(kk.t!==S.tok)return toast('Contraseña actual incorrecta');
+  const salt=b64(crypto.getRandomValues(new Uint8Array(16))),kn=await kd(n1,salt);
+  const r=await post({action:'chpw',token:S.tok,newToken:kn.t,salt});
+  if(!r.ok)return toast('No se pudo cambiar la contraseña');
+  S.tok=kn.t;S.ek=kn.ek;S.st.salt=salt;toast('Contraseña actualizada');secRender();
+ };
+ icons();
+ theme(localStorage.getItem(K+'t')||'light');
+ boot();
 </script></body></html>
