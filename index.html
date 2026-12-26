@@ -220,7 +220,7 @@ function skel(){
  $('#v-rep').innerHTML=`<div class="hd"><div><h2>Reportes PDF</h2><p>Combina cualquier campo como filtro, columna, agrupación u orden</p></div></div><div class="cd"><div class="f3"><label>Tipo de reporte<select id="rds"><option value="U">Usuarios</option><option value="A">Accesos a apps core</option><option value="M">Matriz usuario por app</option></select></label><label>Agrupar por<select id="rg"></select></label><label>Ordenar por<select id="ro"></select></label></div><h3 style="margin-top:18px">Filtros</h3><div class="f3" id="rf"></div><div id="rcw"><h3 style="margin-top:18px">Columnas del reporte</h3><div class="chips" id="rc"></div></div><div class="bar" style="margin:18px 0 0"><b id="rn"></b><span style="flex:1"></span><button class="b" id="rcsv">${ic('down',16)} CSV</button><button class="b p" id="rpdf">${ic('file',16)} Generar PDF</button></div></div>`;
  ['#uq','#ue','#ud','#ut'].forEach(s=>$(s).oninput=usersRender);['#aq','#aa','#ap','#as'].forEach(s=>$(s).oninput=appsRender);
  $('#unew').onclick=()=>fUser();$('#anew').onclick=()=>fAcc();$('#ucsv').onclick=()=>csv('Usuarios',UF.filter(d=>d[0]!='accesos').map(d=>({k:d[0],l:d[1]})),LU);$('#acsv').onclick=()=>csv('Accesos',AF.map(d=>({k:d[0],l:d[1]})),LA);
- $('#tbU').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const u=usr(b.dataset.id);if(!u)return;({cred:()=>creds(S.A.filter(a=>a.usuarioId==u.id).sort((x,y)=>x.app.localeCompare(y.app,'es')),'Credenciales de '+u.nombre),acc:()=>{go('app');$('#aq').value=u.nombre;appsRender()},pdf:()=>ficha(u),ban:()=>{go('ban');const sel=$('#bnU');if(sel){sel.value=u.id;const evt=new Event('change');sel.dispatchEvent(evt)}},ed:()=>fUser(u),del:async()=>{if(confirm(`¿Eliminar a ${u.nombre} y todos sus accesos registrados?`)&&await rm('Usuarios',u.id)){render();toast('Usuario eliminado')}}})[b.dataset.a]()};
+ $('#tbU').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const u=usr(b.dataset.id);if(!u)return;({cred:()=>creds(S.A.filter(a=>a.usuarioId==u.id).sort((x,y)=>x.app.localeCompare(y.app,'es')),'Credenciales de '+u.nombre),acc:()=>{go('app');$('#aq').value=u.nombre;appsRender()},pdf:()=>ficha(u),ban:()=>{go('ban');const sel=$('#bnU');if(sel){sel.value=u.id;sel.dispatchEvent(new Event('change'))}},ed:()=>fUser(u),del:async()=>{if(confirm(`¿Eliminar a ${u.nombre} y todos sus accesos registrados?`)&&await rm('Usuarios',u.id)){render();toast('Usuario eliminado')}}})[b.dataset.a]()};
  $('#tbA').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=S.A.find(x=>x.id==b.dataset.id);if(!a)return;({ed:()=>fAcc(a),cred:()=>creds([a],a.app+' | '+((usr(a.usuarioId)||{}).nombre||'')),pw:()=>fPass(a),rev:async()=>{if(confirm('Se dará de baja el acceso y se borrará la contraseña guardada. ¿Continuar?')&&await sv('Accesos',revokeRow(a))){render();toast('Acceso dado de baja')}},del:async()=>{if(confirm('¿Eliminar este acceso del registro?')&&await rm('Accesos',a.id)){render();toast('Acceso eliminado')}}})[b.dataset.a]()};
  $('#cards').onclick=ev=>{const b=ev.target.closest('[data-app]');if(b){$('#aa').value=$('#aa').value==b.dataset.app?'':b.dataset.app;appsRender()}};
  $('#v-rep').oninput=$('#v-rep').onchange=ev=>{if(ev.target.id=='rds')repBuild();repCount()};$('#rpdf').onclick=repPDF;$('#rcsv').onclick=repCSV;repBuild();icons()}
@@ -241,18 +241,40 @@ function banRender(){
   const sorted=[...S.U].sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es'));
   const opts=sorted.map(u=>`<option value="${e(u.id)}">${e(u.nombre)} — ${e(u.depto)} (${u.estado})</option>`).join('');
   $('#v-ban').innerHTML=`
-    <div class="hd"><div><h2>Banner de alta / baja</h2><p>Genera un banner o correo profesional con todas las apps dadas de alta (commission) o baja (decommission) de un usuario</p></div></div>
+    <div class="hd"><div><h2>Banner de alta / baja</h2><p>Genera un banner o correo profesional con las apps dadas de alta (commission) o baja (decommission) de un usuario</p></div></div>
     <div class="cd">
+      <h3>${ic('megaphone',17)} Datos del movimiento</h3>
       <div class="f3">
         <label>Usuario<select id="bnU"><option value="">Selecciona un usuario...</option>${opts}</select></label>
         <label>Tipo de movimiento<select id="bnT">
-          <option value="alta">Alta (commission) — apps activas</option>
-          <option value="baja">Baja (decommission) — apps revocadas o suspendidas</option>
+          <option value="alta">Alta programada (Commission)</option>
+          <option value="baja">Baja programada (Decommission)</option>
         </select></label>
         <label>Formato<select id="bnF">
           <option value="html">Banner HTML (para correo enriquecido)</option>
           <option value="text">Correo en texto plano</option>
         </select></label>
+      </div>
+      <div class="f3" style="margin-top:12px">
+        <label>Fecha efectiva<input type="date" id="bnFe" value="${today()}"></label>
+        <label>Solicitante<input type="text" id="bnSol" value="Recursos Humanos"></label>
+        <label>Responsable técnico<input type="text" id="bnRt" value="JLR"></label>
+      </div>
+      <div class="f3" style="margin-top:12px">
+        <label>Estado del movimiento<select id="bnE">
+          <option value="Completado" selected>Completado</option>
+          <option value="En proceso">En proceso</option>
+          <option value="Pendiente">Pendiente</option>
+        </select></label>
+        <label>Impacto<select id="bnI">
+          <option value="Alto">Alto</option>
+          <option value="Medio" selected>Medio</option>
+          <option value="Bajo">Bajo</option>
+        </select></label>
+        <label>Descripción<input type="text" id="bnD" placeholder="Nombre descriptivo del movimiento"></label>
+      </div>
+      <div class="f" style="margin-top:12px">
+        <label class="w">Nota<textarea id="bnN" rows="2" placeholder="Opcional"></textarea></label>
       </div>
       <p class="mu" id="bnHint" style="margin:12px 0 0">Selecciona un usuario para ver cuántas apps se incluirán.</p>
       <div class="bar" style="margin:14px 0 0;flex-wrap:wrap">
@@ -265,7 +287,14 @@ function banRender(){
       </div>
     </div>
     <div id="bnOut" style="margin-top:14px"></div>`;
-  $('#bnU').onchange=()=>{const u=usr($('#bnU').value);if(u)$('#bnT').value=u.estado=='Baja'?'baja':'alta';updateBannerHint()};
+  $('#bnU').onchange=()=>{
+    const u=usr($('#bnU').value);
+    if(u){
+      $('#bnT').value=u.estado=='Baja'?'baja':'alta';
+      $('#bnD').value=u.nombre;
+    }
+    updateBannerHint();
+  };
   $('#bnT').onchange=updateBannerHint;
   $('#bnG').onclick=generateBanner;
   updateBannerHint();
@@ -287,10 +316,19 @@ function generateBanner(){
   const uid=$('#bnU').value;if(!uid)return toast('Selecciona un usuario');
   const u=usr(uid);if(!u)return toast('Usuario no encontrado');
   const tipo=$('#bnT').value,formato=$('#bnF').value;
+  const opts={
+    fechaEfectiva: $('#bnFe').value || today(),
+    solicitante: $('#bnSol').value.trim(),
+    responsableTecnico: $('#bnRt').value.trim(),
+    estadoMovimiento: $('#bnE').value,
+    impacto: $('#bnI').value,
+    descripcion: $('#bnD').value.trim() || u.nombre,
+    nota: $('#bnN').value.trim()
+  };
   const apps=S.A.filter(a=>a.usuarioId==uid);
   const relevant=tipo=='alta'?apps.filter(a=>a.estado=='Activo'):apps.filter(a=>a.estado!='Activo');
   if(!relevant.length)return toast(tipo=='alta'?'Este usuario no tiene apps activas. Asígnales accesos primero.':'Este usuario no tiene apps revocadas o suspendidas. Revócalas primero.');
-  const html=buildBannerHTML(u,relevant,tipo),text=buildBannerText(u,relevant,tipo);
+  const html=buildBannerHTML(u,relevant,tipo,opts),text=buildBannerText(u,relevant,tipo,opts);
   $('#bnPR').hidden=true;$('#bnRC').hidden=true;$('#bnCS').hidden=true;$('#bnDL').hidden=true;
   if(formato=='html'){
     $('#bnOut').innerHTML=`<div class="cd">
@@ -345,121 +383,115 @@ function generateBanner(){
   }
   $('#bnOut').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function buildBannerHTML(u,apps,tipo){
+function buildBannerHTML(u,apps,tipo,opts){
   const isAlta=tipo=='alta';
   const color=isAlta?'#12915a':'#d92d3a';
-  const title=isAlta?'Alta de usuario (commission)':'Baja de usuario (decommission)';
-  const subtitle=isAlta?'Nuevo acceso concedido':'Acceso revocado';
-  const rows=apps.map(a=>`
+  const title=isAlta?'Alta programada (Commission)':'Baja programada (Decommission)';
+  const sectionTitle=isAlta?'ALTAS (COMMISSION)':'RETIROS (DECOMMISSION)';
+  const itemTitle=isAlta?'Alta (Commission) | App core':'Baja (Decommission) | App core';
+  const appsList=apps.map(a=>a.app).join(', ');
+  const fecha=opts.fechaEfectiva||today();
+  const movimientos=1;
+  const activos=apps.length;
+  const detalle=(label,value)=>`
     <tr>
-      <td style="padding:10px 12px;border-bottom:1px solid #d6e0f2;font-weight:600;color:#0a1a3c;font-family:Segoe UI,Arial,sans-serif">${e(a.app)}</td>
-      <td style="padding:10px 12px;border-bottom:1px solid #d6e0f2;color:#5a6f96;font-family:Segoe UI,Arial,sans-serif">${e(a.cuenta)||'-'}</td>
-      <td style="padding:10px 12px;border-bottom:1px solid #d6e0f2;font-family:Segoe UI,Arial,sans-serif"><span style="display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#e2ecff;color:#2457e6">${e(a.perfil)}</span></td>
-      <td style="padding:10px 12px;border-bottom:1px solid #d6e0f2;font-family:Segoe UI,Arial,sans-serif"><span style="display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:${isAlta?'#d9f2e6':'#fdecee'};color:${color}">${e(a.estado)}</span></td>
-    </tr>`).join('');
+      <td style="padding:3px 0;font-size:12px;color:#5a6f96;font-weight:600;width:170px;vertical-align:top;font-family:'Segoe UI',Arial,sans-serif">${label}:</td>
+      <td style="padding:3px 0;font-size:13px;color:#0a1a3c;vertical-align:top;font-family:'Segoe UI',Arial,sans-serif">${e(value||'-')}</td>
+    </tr>`;
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - ${e(u.nombre)}</title></head>
 <body style="margin:0;padding:0;background:#eef3fb;font-family:'Segoe UI',Arial,sans-serif;color:#0a1a3c">
 <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef3fb;padding:30px 12px">
 <tr><td align="center">
-<table width="640" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(11,31,77,0.12)">
-  <tr><td style="background:#0b1f4d;padding:26px 32px">
+<table width="680" cellpadding="0" cellspacing="0" border="0" style="max-width:680px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(11,31,77,0.12)">
+
+  <tr><td style="background:#0b1f4d;padding:22px 32px">
     <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="color:#ffffff;font-size:19px;font-weight:700;letter-spacing:-0.01em;font-family:Sora,Segoe UI,Arial,sans-serif">${e(C.co)} | Control de Accesos</td>
+      <td style="color:#ffffff;font-size:17px;font-weight:700;letter-spacing:-0.01em;font-family:Sora,Segoe UI,Arial,sans-serif">DERMAVAN | Tecnologías de la Información</td>
       <td align="right"><span style="display:inline-block;padding:6px 14px;border-radius:99px;background:${color};color:#ffffff;font-size:12px;font-weight:700;letter-spacing:0.05em">${isAlta?'ALTA':'BAJA'}</span></td>
     </tr></table>
   </td></tr>
   <tr><td style="background:${color};height:5px;line-height:0;font-size:0">&nbsp;</td></tr>
-  <tr><td style="padding:26px 32px 8px">
-    <h1 style="margin:0 0 4px;font-size:24px;color:#0a1a3c;letter-spacing:-0.01em;font-family:Sora,Segoe UI,Arial,sans-serif">${title}</h1>
-    <p style="margin:0;color:#5a6f96;font-size:14px">${subtitle} &nbsp;|&nbsp; ${fd(today())}</p>
+
+  <tr><td style="padding:24px 32px 0">
+    <div style="font-size:22px;font-weight:700;color:#0a1a3c;letter-spacing:-0.01em;font-family:Sora,Segoe UI,Arial,sans-serif">${title}</div>
+    <div style="font-size:13px;color:#5a6f96;margin-top:4px;font-family:'Segoe UI',Arial,sans-serif">${movimientos} movimiento(s) | ${activos} activo(s) &ndash; ${fd(fecha)}</div>
   </td></tr>
-  <tr><td style="padding:18px 32px">
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f8ff;border-radius:12px">
-      <tr>
-        <td style="padding:14px 16px;vertical-align:top">
-          <div style="font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Usuario</div>
-          <div style="font-size:16px;color:#0a1a3c;font-weight:700;margin-top:2px">${e(u.nombre)}</div>
-          <div style="font-size:13px;color:#5a6f96;margin-top:2px">${e(u.correo)}</div>
-        </td>
-        <td style="padding:14px 16px;vertical-align:top">
-          <div style="font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Puesto</div>
-          <div style="font-size:14px;color:#0a1a3c;font-weight:600;margin-top:2px">${e(u.puesto)}</div>
-          <div style="font-size:13px;color:#5a6f96;margin-top:2px">${e(u.depto)} &middot; ${e(u.estadoRep)}</div>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding:0 16px 14px;vertical-align:top">
-          <div style="font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Tipo</div>
-          <div style="font-size:13px;color:#0a1a3c;font-weight:600;margin-top:2px">${e(u.tipo)}</div>
-        </td>
-        <td style="padding:0 16px 14px;vertical-align:top">
-          <div style="font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Estado del usuario</div>
-          <div style="font-size:13px;color:#0a1a3c;font-weight:600;margin-top:2px">${e(u.estado)}</div>
-        </td>
-      </tr>
+
+  <tr><td style="padding:16px 32px 0">
+    <p style="margin:0 0 10px;font-size:14px;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif">Estimado Equipo:</p>
+    <p style="margin:0;font-size:14px;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif">Les informo los movimientos programados por Tecnologías de la Información. Pedimos tomar las previsiones necesarias según la fecha y el impacto indicados.</p>
+  </td></tr>
+
+  <tr><td style="padding:20px 32px 0">
+    <div style="font-size:12px;font-weight:700;color:#0b1f4d;letter-spacing:0.08em;text-transform:uppercase;border-bottom:2px solid #d6e0f2;padding-bottom:8px;font-family:'Segoe UI',Arial,sans-serif">${sectionTitle}</div>
+  </td></tr>
+
+  <tr><td style="padding:14px 32px 0">
+    <div style="font-size:14px;font-weight:700;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif">- ${itemTitle}</div>
+    <div style="font-size:13px;color:#0a1a3c;margin-top:8px;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif"><b>Activos (${activos}):</b> ${e(appsList)}</div>
+    <table style="width:100%;margin-top:10px;border-collapse:collapse">
+      ${detalle('Descripción', opts.descripcion||u.nombre)}
+      ${detalle('Fecha efectiva', fd(fecha))}
+      ${detalle('Departamento', u.depto)}
+      ${detalle('Estado de la República', u.estadoRep)}
+      ${detalle('Solicitante', opts.solicitante)}
+      ${detalle('Responsable técnico', opts.responsableTecnico)}
+      ${detalle('Estado', opts.estadoMovimiento)}
+      ${detalle('Impacto', opts.impacto)}
+      ${detalle('Nota', opts.nota||'')}
     </table>
   </td></tr>
-  <tr><td style="padding:6px 32px 0">
-    <h2 style="margin:0 0 12px;font-size:16px;color:#0a1a3c;font-family:Sora,Segoe UI,Arial,sans-serif">Apps core ${isAlta?'dadas de alta':'dadas de baja'} (${apps.length})</h2>
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:1px solid #d6e0f2;border-radius:10px;overflow:hidden">
-      <thead><tr style="background:#f4f8ff">
-        <th align="left" style="padding:10px 12px;font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;font-family:Segoe UI,Arial,sans-serif">App core</th>
-        <th align="left" style="padding:10px 12px;font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;font-family:Segoe UI,Arial,sans-serif">Cuenta</th>
-        <th align="left" style="padding:10px 12px;font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;font-family:Segoe UI,Arial,sans-serif">Perfil</th>
-        <th align="left" style="padding:10px 12px;font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;font-family:Segoe UI,Arial,sans-serif">Estado</th>
-      </tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-  </td></tr>
-  <tr><td style="padding:24px 32px 28px">
-    <div style="border-top:1px solid #d6e0f2;padding-top:16px;font-size:12px;color:#5a6f96;line-height:1.6">
-      ${isAlta
-        ?'Se han habilitado los accesos a las aplicaciones listadas. El usuario deberá cambiar su contraseña en el primer inicio de sesión.'
-        :'Los accesos a las aplicaciones listadas han sido revocados. Se recomienda eliminar también las cuentas locales en cada sistema y verificar que no queden sesiones activas.'}
-      <br><br>
-      <strong style="color:#0a1a3c">${e(C.co)}</strong> &nbsp;|&nbsp; Documento confidencial de uso interno
-      <br>Emitido el ${fd(today())}
+
+  <tr><td style="padding:22px 32px 26px">
+    <div style="border-top:1px solid #d6e0f2;padding-top:16px;font-size:13px;color:#5a6f96;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif">
+      Si tienes dudas, escríbenos a <a href="mailto:soporteti@dermavan.mx" style="color:#2457e6;text-decoration:none;font-weight:600">soporteti@dermavan.mx</a> o abre un ticket con Tecnologías de la Información.
+    </div>
+    <div style="margin-top:16px;font-size:13px;color:#0a1a3c;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif">
+      Saludos cordiales,<br>
+      <b>Tecnologías de la Información</b><br>
+      DERMAVAN
     </div>
   </td></tr>
+
 </table>
 </td></tr>
 </table>
 </body></html>`;
 }
-function buildBannerText(u,apps,tipo){
+function buildBannerText(u,apps,tipo,opts){
   const isAlta=tipo=='alta';
+  const title=isAlta?'Alta programada (Commission)':'Baja programada (Decommission)';
+  const sectionTitle=isAlta?'ALTAS (COMMISSION)':'RETIROS (DECOMMISSION)';
+  const itemTitle=isAlta?'Alta (Commission) | App core':'Baja (Decommission) | App core';
+  const appsList=apps.map(a=>a.app).join(', ');
+  const fecha=opts.fechaEfectiva||today();
   const lines=[];
-  lines.push(`${C.co} | CONTROL DE ACCESOS`);
-  lines.push('='.repeat(60));
+  lines.push('DERMAVAN | Tecnologías de la Información');
+  lines.push(title);
+  lines.push(`1 movimiento(s) | ${apps.length} activo(s) - ${fd(fecha)}`);
   lines.push('');
-  lines.push(isAlta?'ALTA DE USUARIO (COMMISSION)':'BAJA DE USUARIO (DECOMMISSION)');
-  lines.push(`Fecha: ${fd(today())}`);
+  lines.push('Estimado Equipo:');
+  lines.push('Les informo los movimientos programados por Tecnologías de la Información. Pedimos tomar las previsiones necesarias según la fecha y el impacto indicados.');
   lines.push('');
-  lines.push('DATOS DEL USUARIO');
-  lines.push('-'.repeat(60));
-  lines.push(`Nombre:       ${u.nombre}`);
-  lines.push(`Correo:       ${u.correo}`);
-  lines.push(`Puesto:       ${u.puesto}`);
-  lines.push(`Departamento: ${u.depto}`);
-  lines.push(`Estado Rep.:  ${u.estadoRep}`);
-  lines.push(`Tipo:         ${u.tipo}`);
-  lines.push(`Estado:       ${u.estado}`);
+  lines.push(sectionTitle);
+  lines.push(`- ${itemTitle}`);
+  lines.push(`   Activos (${apps.length}): ${appsList}`);
+  lines.push(`   Descripción: ${opts.descripcion||u.nombre}`);
+  lines.push(`   Fecha efectiva: ${fd(fecha)}`);
+  lines.push(`   Departamento: ${u.depto}`);
+  lines.push(`   Estado de la República: ${u.estadoRep}`);
+  lines.push(`   Solicitante: ${opts.solicitante}`);
+  lines.push(`   Responsable técnico: ${opts.responsableTecnico}`);
+  lines.push(`   Estado: ${opts.estadoMovimiento}`);
+  lines.push(`   Impacto: ${opts.impacto}`);
+  lines.push(`   Nota: ${opts.nota||''}`);
   lines.push('');
-  lines.push(`APPS CORE ${isAlta?'DADAS DE ALTA':'DADAS DE BAJA'} (${apps.length})`);
-  lines.push('-'.repeat(60));
-  apps.forEach((a,i)=>{
-    lines.push(`${i+1}. ${a.app}`);
-    lines.push(`   Cuenta:  ${a.cuenta||'-'}`);
-    lines.push(`   Perfil:  ${a.perfil}`);
-    lines.push(`   Estado:  ${a.estado}`);
-    lines.push(`   Alta:    ${fd(a.fechaAlta)}`);
-    lines.push(`   Revisión:${fd(a.fechaRevision)}`);
-    lines.push('');
-  });
-  lines.push('='.repeat(60));
-  lines.push(isAlta?'Accesos habilitados correctamente.':'Accesos revocados correctamente.');
-  lines.push(`${C.co} - Documento confidencial de uso interno`);
+  lines.push('Si tienes dudas, escríbenos a soporteti@dermavan.mx o abre un ticket con Tecnologías de la Información.');
+  lines.push('');
+  lines.push('Saludos cordiales,');
+  lines.push('Tecnologías de la Información');
+  lines.push('DERMAVAN');
   return lines.join('\n');
 }
 
