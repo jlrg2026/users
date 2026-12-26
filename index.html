@@ -343,12 +343,22 @@ function generateBanner(){
     </div>`;
     $('#bnCode').value=html;
     $('#bnPR').hidden=false;$('#bnRC').hidden=false;$('#bnCS').hidden=false;$('#bnDL').hidden=false;
+    const renderPreview=()=>{
+      const pv=$('#bnPreviewWrap');
+      const m=html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      const body=m?m[1]:html;
+      pv.innerHTML=`<style>
+        #bnPreviewContent table{width:auto;border-collapse:collapse;font-size:inherit;line-height:inherit}
+        #bnPreviewContent th,#bnPreviewContent td{border-bottom:none;padding:0;vertical-align:inherit;text-align:inherit;color:inherit;font-weight:inherit}
+        #bnPreviewContent tr:hover td{background:transparent}
+        #bnPreviewContent .bd{display:inline;padding:0;border-radius:0;font-size:inherit;font-weight:inherit}
+      </style>
+      <div id="bnPreviewContent" style="background:#eef3fb;color-scheme:light;color:#0a1a3c;padding:16px;border:1px solid var(--ln);border-radius:12px;overflow:auto;max-height:760px;font-family:'Segoe UI',Arial,sans-serif">${body}</div>`;
+    };
     $('#bnPR').onclick=()=>{
       const pv=$('#bnPreviewWrap');
       if(pv.style.display=='none'){
-        const m=html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-        const body=m?m[1]:html;
-        pv.innerHTML=`<div style="background:#eef3fb;color-scheme:light;color:#0a1a3c;padding:16px;border:1px solid var(--ln);border-radius:12px;overflow:auto;max-height:760px;font-family:'Segoe UI',Arial,sans-serif">${body}</div>`;
+        renderPreview();
         pv.style.display='block';
         $('#bnPR').innerHTML=ic('eyeoff',16)+' Ocultar vista previa';
       }else{
@@ -389,7 +399,6 @@ function buildBannerHTML(u,apps,tipo,opts){
   const title=isAlta?'Alta programada (Commission)':'Baja programada (Decommission)';
   const sectionTitle=isAlta?'ALTAS (COMMISSION)':'RETIROS (DECOMMISSION)';
   const itemTitle=isAlta?'Alta (Commission) | App core':'Baja (Decommission) | App core';
-  const appsList=apps.map(a=>a.app).join(', ');
   const fecha=opts.fechaEfectiva||today();
   const movimientos=1;
   const activos=apps.length;
@@ -429,8 +438,8 @@ function buildBannerHTML(u,apps,tipo,opts){
 
   <tr><td style="padding:14px 32px 0">
     <div style="font-size:14px;font-weight:700;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif">- ${itemTitle}</div>
-    <div style="font-size:13px;color:#0a1a3c;margin-top:8px;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif"><b>Activos (${activos}):</b> ${e(appsList)}</div>
-    <table style="width:100%;margin-top:10px;border-collapse:collapse">
+    <div style="margin-top:8px;font-size:13px;color:#0a1a3c;line-height:1.8;font-family:'Segoe UI',Arial,sans-serif">${apps.map(a=>'&bull; '+e(a.app)).join('<br>')}</div>
+    <table style="width:100%;margin-top:12px;border-collapse:collapse">
       ${detalle('Descripción', opts.descripcion||u.nombre)}
       ${detalle('Fecha efectiva', fd(fecha))}
       ${detalle('Departamento', u.depto)}
@@ -439,7 +448,7 @@ function buildBannerHTML(u,apps,tipo,opts){
       ${detalle('Responsable técnico', opts.responsableTecnico)}
       ${detalle('Estado', opts.estadoMovimiento)}
       ${detalle('Impacto', opts.impacto)}
-      ${detalle('Nota', opts.nota||'')}
+      ${detalle('Nota', opts.nota||'-')}
     </table>
   </td></tr>
 
@@ -464,7 +473,6 @@ function buildBannerText(u,apps,tipo,opts){
   const title=isAlta?'Alta programada (Commission)':'Baja programada (Decommission)';
   const sectionTitle=isAlta?'ALTAS (COMMISSION)':'RETIROS (DECOMMISSION)';
   const itemTitle=isAlta?'Alta (Commission) | App core':'Baja (Decommission) | App core';
-  const appsList=apps.map(a=>a.app).join(', ');
   const fecha=opts.fechaEfectiva||today();
   const lines=[];
   lines.push('DERMAVAN | Tecnologías de la Información');
@@ -476,7 +484,7 @@ function buildBannerText(u,apps,tipo,opts){
   lines.push('');
   lines.push(sectionTitle);
   lines.push(`- ${itemTitle}`);
-  lines.push(`   Activos (${apps.length}): ${appsList}`);
+  lines.push(`   ${apps.map(a=>a.app).join(', ')}`);
   lines.push(`   Descripción: ${opts.descripcion||u.nombre}`);
   lines.push(`   Fecha efectiva: ${fd(fecha)}`);
   lines.push(`   Departamento: ${u.depto}`);
@@ -485,7 +493,7 @@ function buildBannerText(u,apps,tipo,opts){
   lines.push(`   Responsable técnico: ${opts.responsableTecnico}`);
   lines.push(`   Estado: ${opts.estadoMovimiento}`);
   lines.push(`   Impacto: ${opts.impacto}`);
-  lines.push(`   Nota: ${opts.nota||''}`);
+  lines.push(`   Nota: ${opts.nota||'-'}`);
   lines.push('');
   lines.push('Si tienes dudas, escríbenos a soporteti@dermavan.mx o abre un ticket con Tecnologías de la Información.');
   lines.push('');
