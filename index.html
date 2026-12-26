@@ -62,9 +62,9 @@ dialog{border:1px solid var(--ln);border-radius:20px;background:var(--sf);color:
 <div id="lock"><div class="lk"><div class="shield" data-i="shield"></div><h1 id="lkt"></h1><p id="lkm"></p><div id="lkb"></div><div class="er" id="lke" role="alert"></div></div></div>
 <div class="sh" id="app" hidden>
 <aside><div class="brand"><div class="lg" data-i="shield"></div><div><b>Control de Accesos</b><small id="co"></small></div></div>
-<nav id="nav"><button data-v="dash" class="on"><i data-i="dash"></i><span>Panel</span></button><button data-v="usr"><i data-i="users"></i><span>Usuarios</span></button><button data-v="app"><i data-i="layers"></i><span>Apps core</span></button><button data-v="rep"><i data-i="file"></i><span>Reportes</span></button><button data-v="sec"><i data-i="key"></i><span>Seguridad</span></button></nav>
+<nav id="nav"><button data-v="dash" class="on"><i data-i="dash"></i><span>Panel</span></button><button data-v="usr"><i data-i="users"></i><span>Usuarios</span></button><button data-v="app"><i data-i="layers"></i><span>Apps core</span></button><button data-v="ban"><i data-i="megaphone"></i><span>Banner</span></button><button data-v="rep"><i data-i="file"></i><span>Reportes</span></button><button data-v="sec"><i data-i="key"></i><span>Seguridad</span></button></nav>
 <div class="foot"><button id="th" aria-label="Cambiar tema"><i data-i="sun"></i><span>Día / noche</span></button><button id="lkn"><i data-i="lock"></i><span>Bloquear ahora</span></button></div></aside>
-<main><section class="v on" id="v-dash"></section><section class="v" id="v-usr"></section><section class="v" id="v-app"></section><section class="v" id="v-rep"></section><section class="v" id="v-sec"></section></main></div>
+<main><section class="v on" id="v-dash"></section><section class="v" id="v-usr"></section><section class="v" id="v-app"></section><section class="v" id="v-ban"></section><section class="v" id="v-rep"></section><section class="v" id="v-sec"></section></main></div>
 <dialog id="dg"></dialog><div id="toast"></div>
 <script>
 if(top!==self){document.documentElement.innerHTML=''}
@@ -73,6 +73,7 @@ const IC={dash:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" h
 users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
 file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
 sliders:'<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>',
 plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
 pencil:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
@@ -115,6 +116,18 @@ async function dec(x,ek=S.ek){if(!x)return'';const[p,iv,ct]=String(x).split('.')
 function genPw(n=16){const sets=['ABCDEFGHJKLMNPQRSTUVWXYZ','abcdefghijkmnpqrstuvwxyz','23456789','!@#$%&*?-_+'],all=sets.join(''),r=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]},pick=x=>x[r()%x.length],o=sets.map(pick);while(o.length<n)o.push(pick(all));for(let i=o.length-1;i>0;i--){const j=r()%(i+1);[o[i],o[j]]=[o[j],o[i]]}return o.join('')}
 function pwClick(ev){const b=ev.target.closest('[data-pw]');if(!b)return;const i=b.closest('.pwr').querySelector('input');if(b.dataset.pw=='gen'){i.value=genPw();i.type='text'}else i.type=i.type=='password'?'text':'password'}
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove()}toast('Copiado (se borra del portapapeles en 30 s)');clearTimeout(clipT);clipT=setTimeout(()=>{navigator.clipboard&&navigator.clipboard.writeText('').catch(()=>{})},30000)}
+async function copyRichHTML(html,fallbackText){
+  try{
+    if(navigator.clipboard&&window.ClipboardItem){
+      const bh=new Blob([html],{type:'text/html'});
+      const bt=new Blob([fallbackText||html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()],{type:'text/plain'});
+      await navigator.clipboard.write([new ClipboardItem({'text/html':bh,'text/plain':bt})]);
+      toast('HTML enriquecido copiado. Pégalo en tu correo o documento.');
+      return;
+    }
+  }catch(_){}
+  copy(html);
+}
 async function post(b){const r=await fetch(S.url,{method:'POST',body:JSON.stringify(b)});return r.json()}
 async function call(a,x={}){if(S.demo)return a=='list'?{ok:true,U:S.U,A:S.A}:{ok:true};try{const r=await post({action:a,token:S.tok,...x});if(!r.ok&&(r.error=='auth'||r.error=='locked'))lockNow('Sesión no válida. Vuelve a entrar.');return r}catch(_){return{ok:false,error:'net'}}}
 async function sv(sh,row){const r=await call('save',{sheet:sh,row});if(!r.ok){toast('No se pudo guardar ('+(r.error||'error')+')');return false}const L=sh=='Usuarios'?S.U:S.A,i=L.findIndex(x=>x.id==row.id);i<0?L.push(row):L[i]=row;return true}
@@ -140,9 +153,9 @@ async function doCreate(){const c=$('#lc').value.trim(),a=$('#p1').value,b=$('#p
 function enter(){$('#lock').hidden=true;$('#app').hidden=false;$('#co').textContent=C.co+(S.demo?' | DEMO':'');skel();bump();go('dash')}
 function bump(){clearTimeout(timer);if(!S.demo)timer=setTimeout(()=>lockNow('Sesión bloqueada por inactividad'),C.idle*60000)}
 ['mousemove','keydown','click','touchstart','scroll'].forEach(v=>addEventListener(v,()=>{if(!$('#app').hidden)bump()},{passive:true}));
-function lockNow(msg){clearTimeout(timer);S.tok='';S.ek=null;okAt=0;ra=0;const dgl=$('#dg');if(dgl.open)dgl.close();S.U=[];S.A=[];LU=[];LA=[];Object.values(CH).forEach(c=>c.destroy());CH={};['dash','usr','app','rep','sec'].forEach(v=>$('#v-'+v).innerHTML='');const d=S.demo;S.demo=false;d?lock('url'):boot(msg)}
+function lockNow(msg){clearTimeout(timer);S.tok='';S.ek=null;okAt=0;ra=0;const dgl=$('#dg');if(dgl.open)dgl.close();S.U=[];S.A=[];LU=[];LA=[];Object.values(CH).forEach(c=>c.destroy());CH={};['dash','usr','app','rep','sec','ban'].forEach(v=>$('#v-'+v).innerHTML='');const d=S.demo;S.demo=false;d?lock('url'):boot(msg)}
 function go(v){V=v;document.querySelectorAll('.v').forEach(x=>x.classList.toggle('on',x.id=='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));render();scrollTo(0,0)}
-function render(){({dash,usr:usersRender,app:appsRender,rep:repCount,sec:secRender})[V]()}
+function render(){({dash,usr:usersRender,app:appsRender,rep:repCount,sec:secRender,ban:banRender})[V]()}
 $('#nav').onclick=ev=>{const b=ev.target.closest('[data-v]');b&&go(b.dataset.v)};$('#lkn').onclick=()=>lockNow('Sesión bloqueada');
 function theme(t){document.documentElement.dataset.t=t;localStorage.setItem(K+'t',t);$('#th i').innerHTML=ic(t=='dark'?'sun':'moon',19);if(!$('#app').hidden)render()}
 $('#th').onclick=()=>theme(document.documentElement.dataset.t=='dark'?'light':'dark');
@@ -207,17 +220,249 @@ function skel(){
  $('#v-rep').innerHTML=`<div class="hd"><div><h2>Reportes PDF</h2><p>Combina cualquier campo como filtro, columna, agrupación u orden</p></div></div><div class="cd"><div class="f3"><label>Tipo de reporte<select id="rds"><option value="U">Usuarios</option><option value="A">Accesos a apps core</option><option value="M">Matriz usuario por app</option></select></label><label>Agrupar por<select id="rg"></select></label><label>Ordenar por<select id="ro"></select></label></div><h3 style="margin-top:18px">Filtros</h3><div class="f3" id="rf"></div><div id="rcw"><h3 style="margin-top:18px">Columnas del reporte</h3><div class="chips" id="rc"></div></div><div class="bar" style="margin:18px 0 0"><b id="rn"></b><span style="flex:1"></span><button class="b" id="rcsv">${ic('down',16)} CSV</button><button class="b p" id="rpdf">${ic('file',16)} Generar PDF</button></div></div>`;
  ['#uq','#ue','#ud','#ut'].forEach(s=>$(s).oninput=usersRender);['#aq','#aa','#ap','#as'].forEach(s=>$(s).oninput=appsRender);
  $('#unew').onclick=()=>fUser();$('#anew').onclick=()=>fAcc();$('#ucsv').onclick=()=>csv('Usuarios',UF.filter(d=>d[0]!='accesos').map(d=>({k:d[0],l:d[1]})),LU);$('#acsv').onclick=()=>csv('Accesos',AF.map(d=>({k:d[0],l:d[1]})),LA);
- $('#tbU').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const u=usr(b.dataset.id);if(!u)return;({cred:()=>creds(S.A.filter(a=>a.usuarioId==u.id).sort((x,y)=>x.app.localeCompare(y.app,'es')),'Credenciales de '+u.nombre),acc:()=>{go('app');$('#aq').value=u.nombre;appsRender()},pdf:()=>ficha(u),ed:()=>fUser(u),del:async()=>{if(confirm(`¿Eliminar a ${u.nombre} y todos sus accesos registrados?`)&&await rm('Usuarios',u.id)){render();toast('Usuario eliminado')}}})[b.dataset.a]()};
+ $('#tbU').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const u=usr(b.dataset.id);if(!u)return;({cred:()=>creds(S.A.filter(a=>a.usuarioId==u.id).sort((x,y)=>x.app.localeCompare(y.app,'es')),'Credenciales de '+u.nombre),acc:()=>{go('app');$('#aq').value=u.nombre;appsRender()},pdf:()=>ficha(u),ban:()=>{go('ban');const sel=$('#bnU');if(sel){sel.value=u.id;const evt=new Event('change');sel.dispatchEvent(evt)}},ed:()=>fUser(u),del:async()=>{if(confirm(`¿Eliminar a ${u.nombre} y todos sus accesos registrados?`)&&await rm('Usuarios',u.id)){render();toast('Usuario eliminado')}}})[b.dataset.a]()};
  $('#tbA').onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=S.A.find(x=>x.id==b.dataset.id);if(!a)return;({ed:()=>fAcc(a),cred:()=>creds([a],a.app+' | '+((usr(a.usuarioId)||{}).nombre||'')),pw:()=>fPass(a),rev:async()=>{if(confirm('Se dará de baja el acceso y se borrará la contraseña guardada. ¿Continuar?')&&await sv('Accesos',revokeRow(a))){render();toast('Acceso dado de baja')}},del:async()=>{if(confirm('¿Eliminar este acceso del registro?')&&await rm('Accesos',a.id)){render();toast('Acceso eliminado')}}})[b.dataset.a]()};
  $('#cards').onclick=ev=>{const b=ev.target.closest('[data-app]');if(b){$('#aa').value=$('#aa').value==b.dataset.app?'':b.dataset.app;appsRender()}};
  $('#v-rep').oninput=$('#v-rep').onchange=ev=>{if(ev.target.id=='rds')repBuild();repCount()};$('#rpdf').onclick=repPDF;$('#rcsv').onclick=repCSV;repBuild();icons()}
 function usersRender(){const q=$('#uq').value.toLowerCase(),fe=$('#ue').value,fp=$('#ud').value,ft=$('#ut').value,t=today();
  const R=LU=S.U.filter(u=>(!fe||u.estado==fe)&&(!fp||u.depto==fp)&&(!ft||u.tipo==ft)&&(!q||UK.some(k=>String(u[k]??'').toLowerCase().includes(q)))).sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es'));
- $('#tbU').innerHTML=R.length?`<table><thead><tr><th>Usuario</th><th>Puesto</th><th>Departamento</th><th>Estado de la Rep.</th><th>Tipo</th><th>Estado</th><th>Accesos activos</th><th></th></tr></thead><tbody>${R.map(u=>{const n=S.A.filter(a=>a.usuarioId==u.id&&a.estado=='Activo').length,risk=n&&u.estado!='Activo';return`<tr><td style="white-space:nowrap"><span class="av">${e(ini(u.nombre))}</span><b>${e(u.nombre)}</b><br><small class="mu" style="margin-left:42px">${e(u.correo)}</small></td><td>${e(u.puesto)}</td><td>${e(u.depto)}</td><td>${e(u.estadoRep)}</td><td>${e(u.tipo)}</td><td>${bd(u.estado)}</td><td>${risk?`<span class="bd er" title="Usuario no activo con accesos">${n} en riesgo</span>`:`<b>${n}</b>`}</td><td style="white-space:nowrap"><button class="ib" data-a="acc" data-id="${e(u.id)}" title="Ver accesos" aria-label="Ver accesos">${ic('layers',17)}</button><button class="ib" data-a="cred" data-id="${e(u.id)}" title="Ver credenciales" aria-label="Ver credenciales">${ic('eye',17)}</button><button class="ib" data-a="pdf" data-id="${e(u.id)}" title="Ficha PDF" aria-label="Ficha PDF">${ic('file',17)}</button><button class="ib" data-a="ed" data-id="${e(u.id)}" title="Editar" aria-label="Editar">${ic('pencil',17)}</button><button class="ib d" data-a="del" data-id="${e(u.id)}" title="Eliminar" aria-label="Eliminar">${ic('trash',17)}</button></td></tr>`}).join('')}</tbody></table>`:'<p class="em">No hay usuarios con estos filtros.</p>'}
+ $('#tbU').innerHTML=R.length?`<table><thead><tr><th>Usuario</th><th>Puesto</th><th>Departamento</th><th>Estado de la Rep.</th><th>Tipo</th><th>Estado</th><th>Accesos activos</th><th></th></tr></thead><tbody>${R.map(u=>{const n=S.A.filter(a=>a.usuarioId==u.id&&a.estado=='Activo').length,risk=n&&u.estado!='Activo';return`<tr><td style="white-space:nowrap"><span class="av">${e(ini(u.nombre))}</span><b>${e(u.nombre)}</b><br><small class="mu" style="margin-left:42px">${e(u.correo)}</small></td><td>${e(u.puesto)}</td><td>${e(u.depto)}</td><td>${e(u.estadoRep)}</td><td>${e(u.tipo)}</td><td>${bd(u.estado)}</td><td>${risk?`<span class="bd er" title="Usuario no activo con accesos">${n} en riesgo</span>`:`<b>${n}</b>`}</td><td style="white-space:nowrap"><button class="ib" data-a="acc" data-id="${e(u.id)}" title="Ver accesos" aria-label="Ver accesos">${ic('layers',17)}</button><button class="ib" data-a="ban" data-id="${e(u.id)}" title="Banner alta/baja" aria-label="Banner alta/baja">${ic('megaphone',17)}</button><button class="ib" data-a="cred" data-id="${e(u.id)}" title="Ver credenciales" aria-label="Ver credenciales">${ic('eye',17)}</button><button class="ib" data-a="pdf" data-id="${e(u.id)}" title="Ficha PDF" aria-label="Ficha PDF">${ic('file',17)}</button><button class="ib" data-a="ed" data-id="${e(u.id)}" title="Editar" aria-label="Editar">${ic('pencil',17)}</button><button class="ib d" data-a="del" data-id="${e(u.id)}" title="Eliminar" aria-label="Eliminar">${ic('trash',17)}</button></td></tr>`}).join('')}</tbody></table>`:'<p class="em">No hay usuarios con estos filtros.</p>'}
 function appsRender(){const q=$('#aq').value.toLowerCase(),fa=$('#aa').value,fp=$('#ap').value,fs=$('#as').value,t=today();
  $('#cards').innerHTML=APPS.map(a=>{const L=S.A.filter(x=>x.app==a&&x.estado=='Activo');return`<button class="ac${fa==a?' on':''}" data-app="${e(a)}"><span class="ki">${ic('layers',20)}</span><b>${e(a)}</b><span class="n">${L.length}</span><small>accesos activos | ${L.filter(x=>x.perfil=='Administrador').length} admin | ${L.filter(x=>x.fechaRevision&&x.fechaRevision<t).length} por revisar</small></button>`}).join('');
  const R=LA=J().filter(a=>(!fa||a.app==fa)&&(!fp||a.perfil==fp)&&(!fs||a.estado==fs)&&(!q||['nombre','correo','app','cuenta','perfil','depto'].some(k=>String(a[k]??'').toLowerCase().includes(q)))).sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es')||a.app.localeCompare(b.app,'es'));
  $('#tbA').innerHTML=R.length?`<table><thead><tr><th>Usuario</th><th>Departamento</th><th>App core</th><th>Cuenta</th><th>Contraseña</th><th>Perfil</th><th>Estado</th><th>Alta</th><th>Revisión</th><th></th></tr></thead><tbody>${R.map(a=>{const lt=a.estado=='Activo'&&a.fechaRevision&&a.fechaRevision<t,rk=a.estado=='Activo'&&a.estadoUsuario!='Activo';return`<tr><td style="white-space:nowrap"><span class="av">${e(ini(a.nombre))}</span><b>${e(a.nombre)}</b>${rk?`<br><span class="bd er" style="margin-left:42px">usuario en ${e(a.estadoUsuario||'n/d')}</span>`:''}</td><td>${e(a.depto)}</td><td><b>${e(a.app)}</b></td><td>${e(a.cuenta)||'-'}</td><td>${pwSt(a)}</td><td><span class="bd in">${e(a.perfil)}</span></td><td>${bd(a.estado)}</td><td>${fd(a.fechaAlta)}</td><td${lt?' style="color:var(--er);font-weight:700" title="Revisión vencida"':''}>${fd(a.fechaRevision)}</td><td style="white-space:nowrap"><button class="ib" data-a="cred" data-id="${e(a.id)}" title="Ver credencial" aria-label="Ver credencial">${ic('eye',17)}</button><button class="ib" data-a="pw" data-id="${e(a.id)}" title="Cambiar contraseña" aria-label="Cambiar contraseña">${ic('refresh',17)}</button><button class="ib" data-a="ed" data-id="${e(a.id)}" title="Editar" aria-label="Editar">${ic('pencil',17)}</button>${a.estado=='Activo'?`<button class="ib d" data-a="rev" data-id="${e(a.id)}" title="Revocar" aria-label="Revocar">${ic('ban',17)}</button>`:''}<button class="ib d" data-a="del" data-id="${e(a.id)}" title="Eliminar" aria-label="Eliminar">${ic('trash',17)}</button></td></tr>`}).join('')}</tbody></table>`:'<p class="em">No hay accesos con estos filtros.</p>'}
+
+/* ===== BANNER DE ALTA / BAJA ===== */
+function banRender(){
+  if(!S.U.length){
+    $('#v-ban').innerHTML=`<div class="hd"><div><h2>Banner de alta / baja</h2><p>Genera un banner o correo profesional con las apps dadas de alta o baja</p></div></div><div class="cd em"><h3 style="justify-content:center">Sin usuarios registrados</h3><p>Registra usuarios y asígnales accesos a apps core para poder generar banners de alta o baja.</p></div>`;
+    return;
+  }
+  const sorted=[...S.U].sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es'));
+  const opts=sorted.map(u=>`<option value="${e(u.id)}">${e(u.nombre)} — ${e(u.depto)} (${u.estado})</option>`).join('');
+  $('#v-ban').innerHTML=`
+    <div class="hd"><div><h2>Banner de alta / baja</h2><p>Genera un banner o correo profesional con todas las apps dadas de alta (commission) o baja (decommission) de un usuario</p></div></div>
+    <div class="cd">
+      <div class="f3">
+        <label>Usuario<select id="bnU"><option value="">Selecciona un usuario...</option>${opts}</select></label>
+        <label>Tipo de movimiento<select id="bnT">
+          <option value="alta">Alta (commission) — apps activas</option>
+          <option value="baja">Baja (decommission) — apps revocadas o suspendidas</option>
+        </select></label>
+        <label>Formato<select id="bnF">
+          <option value="html">Banner HTML (para correo enriquecido)</option>
+          <option value="text">Correo en texto plano</option>
+        </select></label>
+      </div>
+      <p class="mu" id="bnHint" style="margin:12px 0 0">Selecciona un usuario para ver cuántas apps se incluirán.</p>
+      <div class="bar" style="margin:14px 0 0;flex-wrap:wrap">
+        <button class="b p" id="bnG">${ic('megaphone',16)} Generar banner</button>
+        <span style="flex:1"></span>
+        <button class="b" id="bnPR" hidden>${ic('eye',16)} Vista previa</button>
+        <button class="b" id="bnRC" hidden>${ic('copy',16)} Copiar enriquecido</button>
+        <button class="b" id="bnCS" hidden>${ic('copy',16)} Copiar código</button>
+        <button class="b" id="bnDL" hidden>${ic('down',16)} Descargar HTML</button>
+      </div>
+    </div>
+    <div id="bnOut" style="margin-top:14px"></div>`;
+  $('#bnU').onchange=()=>{const u=usr($('#bnU').value);if(u)$('#bnT').value=u.estado=='Baja'?'baja':'alta';updateBannerHint()};
+  $('#bnT').onchange=updateBannerHint;
+  $('#bnG').onclick=generateBanner;
+  updateBannerHint();
+}
+function updateBannerHint(){
+  const uid=$('#bnU')&&$('#bnU').value,tipo=$('#bnT')&&$('#bnT').value,hint=$('#bnHint');
+  if(!uid||!hint){if(hint)hint.textContent='Selecciona un usuario para ver cuántas apps se incluirán.';return}
+  const u=usr(uid);if(!u)return;
+  const apps=S.A.filter(a=>a.usuarioId==uid);
+  const relevant=tipo=='alta'?apps.filter(a=>a.estado=='Activo'):apps.filter(a=>a.estado!='Activo');
+  const extra=(tipo=='baja'&&u.estado!='Baja'&&apps.some(a=>a.estado=='Activo'))
+    ?' — Ojo: el usuario aún tiene apps activas; revócalas primero para un banner de baja completo.'
+    :(tipo=='alta'&&u.estado!='Activo'?' — Ojo: el usuario no está Activo.':'');
+  hint.textContent=relevant.length
+    ?`${relevant.length} app(s) serán incluidas en el banner de ${tipo=='alta'?'alta':'baja'}.${extra}`
+    :`Sin apps para este tipo de movimiento. ${tipo=='alta'?'Asígnales accesos primero.':'Revoca o suspende sus accesos primero.'}`;
+}
+function generateBanner(){
+  const uid=$('#bnU').value;if(!uid)return toast('Selecciona un usuario');
+  const u=usr(uid);if(!u)return toast('Usuario no encontrado');
+  const tipo=$('#bnT').value,formato=$('#bnF').value;
+  const apps=S.A.filter(a=>a.usuarioId==uid);
+  const relevant=tipo=='alta'?apps.filter(a=>a.estado=='Activo'):apps.filter(a=>a.estado!='Activo');
+  if(!relevant.length)return toast(tipo=='alta'?'Este usuario no tiene apps activas. Asígnales accesos primero.':'Este usuario no tiene apps revocadas o suspendidas. Revócalas primero.');
+  const html=buildBannerHTML(u,relevant,tipo),text=buildBannerText(u,relevant,tipo);
+  $('#bnPR').hidden=true;$('#bnRC').hidden=true;$('#bnCS').hidden=true;$('#bnDL').hidden=true;
+  if(formato=='html'){
+    $('#bnOut').innerHTML=`<div class="cd">
+      <div class="alert" style="background:color-mix(in srgb,var(--ok) 10%,var(--sf));border-color:var(--ok)">
+        ${ic('check',20)}<div style="flex:1"><b>Banner HTML listo</b><br><small>Usa <em>Vista previa</em> para revisarlo, <em>Copiar enriquecido</em> para pegarlo en tu correo (Gmail/Outlook) con formato, o descárgalo como archivo .html.</small></div>
+      </div>
+      <div id="bnPreviewWrap" style="display:none;margin-top:12px"></div>
+      <div id="bnCodeWrap" style="display:none;margin-top:12px">
+        <span class="lb">Código HTML fuente</span>
+        <textarea id="bnCode" readonly style="width:100%;height:220px;margin-top:6px;font:12px ui-monospace,Consolas,monospace;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--s2)"></textarea>
+      </div>
+    </div>`;
+    $('#bnCode').value=html;
+    $('#bnPR').hidden=false;$('#bnRC').hidden=false;$('#bnCS').hidden=false;$('#bnDL').hidden=false;
+    $('#bnPR').onclick=()=>{
+      const pv=$('#bnPreviewWrap');
+      if(pv.style.display=='none'){
+        const m=html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+        const body=m?m[1]:html;
+        pv.innerHTML=`<div style="background:#eef3fb;color-scheme:light;color:#0a1a3c;padding:16px;border:1px solid var(--ln);border-radius:12px;overflow:auto;max-height:760px;font-family:'Segoe UI',Arial,sans-serif">${body}</div>`;
+        pv.style.display='block';
+        $('#bnPR').innerHTML=ic('eyeoff',16)+' Ocultar vista previa';
+      }else{
+        pv.style.display='none';
+        $('#bnPR').innerHTML=ic('eye',16)+' Vista previa';
+      }
+    };
+    $('#bnRC').onclick=()=>copyRichHTML(html,text);
+    $('#bnCS').onclick=()=>{
+      const cw=$('#bnCodeWrap');
+      if(cw.style.display=='none'){cw.style.display='block';$('#bnCS').innerHTML=ic('eyeoff',16)+' Ocultar código';$('#bnCode').focus();$('#bnCode').select()}
+      else{cw.style.display='none';$('#bnCS').innerHTML=ic('copy',16)+' Copiar código'}
+    };
+    $('#bnDL').onclick=()=>{
+      const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url;a.download=`Banner_${tipo}_${u.nombre.replace(/\s+/g,'_')}_${today()}.html`;
+      a.click();URL.revokeObjectURL(url);
+      toast('Banner descargado');
+    };
+  }else{
+    $('#bnOut').innerHTML=`<div class="cd">
+      <h3>${ic('file',17)} Correo en texto plano</h3>
+      <textarea id="bnText" readonly style="width:100%;height:440px;font:13px ui-monospace,Consolas,monospace;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--s2)"></textarea>
+      <p class="mu" style="margin-top:8px">Pega este texto en tu cliente de correo. Para un formato más profesional, usa el modo <b>Banner HTML</b>.</p>
+    </div>`;
+    $('#bnText').value=text;
+    $('#bnCS').hidden=false;
+    $('#bnCS').innerHTML=ic('copy',16)+' Copiar texto';
+    $('#bnCS').onclick=()=>copy(text);
+  }
+  $('#bnOut').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function buildBannerHTML(u,apps,tipo){
+  const isAlta=tipo=='alta';
+  const color=isAlta?'#12915a':'#d92d3a';
+  const title=isAlta?'Alta de usuario (commission)':'Baja de usuario (decommission)';
+  const subtitle=isAlta?'Nuevo acceso concedido':'Acceso revocado';
+  const rows=apps.map(a=>`
+    <tr>
+      <td style="padding:10px 12px;border-bottom:1px solid #d6e0f2;font-weight:600;color:#0a1a3c;font-family:Segoe UI,Arial,sans-serif">${e(a.app)}</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #d6e0f2;color:#5a6f96;font-family:Segoe UI,Arial,sans-serif">${e(a.cuenta)||'-'}</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #d6e0f2;font-family:Segoe UI,Arial,sans-serif"><span style="display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#e2ecff;color:#2457e6">${e(a.perfil)}</span></td>
+      <td style="padding:10px 12px;border-bottom:1px solid #d6e0f2;font-family:Segoe UI,Arial,sans-serif"><span style="display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:${isAlta?'#d9f2e6':'#fdecee'};color:${color}">${e(a.estado)}</span></td>
+    </tr>`).join('');
+  return `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - ${e(u.nombre)}</title></head>
+<body style="margin:0;padding:0;background:#eef3fb;font-family:'Segoe UI',Arial,sans-serif;color:#0a1a3c">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef3fb;padding:30px 12px">
+<tr><td align="center">
+<table width="640" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(11,31,77,0.12)">
+  <tr><td style="background:#0b1f4d;padding:26px 32px">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td style="color:#ffffff;font-size:19px;font-weight:700;letter-spacing:-0.01em;font-family:Sora,Segoe UI,Arial,sans-serif">${e(C.co)} | Control de Accesos</td>
+      <td align="right"><span style="display:inline-block;padding:6px 14px;border-radius:99px;background:${color};color:#ffffff;font-size:12px;font-weight:700;letter-spacing:0.05em">${isAlta?'ALTA':'BAJA'}</span></td>
+    </tr></table>
+  </td></tr>
+  <tr><td style="background:${color};height:5px;line-height:0;font-size:0">&nbsp;</td></tr>
+  <tr><td style="padding:26px 32px 8px">
+    <h1 style="margin:0 0 4px;font-size:24px;color:#0a1a3c;letter-spacing:-0.01em;font-family:Sora,Segoe UI,Arial,sans-serif">${title}</h1>
+    <p style="margin:0;color:#5a6f96;font-size:14px">${subtitle} &nbsp;|&nbsp; ${fd(today())}</p>
+  </td></tr>
+  <tr><td style="padding:18px 32px">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f8ff;border-radius:12px">
+      <tr>
+        <td style="padding:14px 16px;vertical-align:top">
+          <div style="font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Usuario</div>
+          <div style="font-size:16px;color:#0a1a3c;font-weight:700;margin-top:2px">${e(u.nombre)}</div>
+          <div style="font-size:13px;color:#5a6f96;margin-top:2px">${e(u.correo)}</div>
+        </td>
+        <td style="padding:14px 16px;vertical-align:top">
+          <div style="font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Puesto</div>
+          <div style="font-size:14px;color:#0a1a3c;font-weight:600;margin-top:2px">${e(u.puesto)}</div>
+          <div style="font-size:13px;color:#5a6f96;margin-top:2px">${e(u.depto)} &middot; ${e(u.estadoRep)}</div>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding:0 16px 14px;vertical-align:top">
+          <div style="font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Tipo</div>
+          <div style="font-size:13px;color:#0a1a3c;font-weight:600;margin-top:2px">${e(u.tipo)}</div>
+        </td>
+        <td style="padding:0 16px 14px;vertical-align:top">
+          <div style="font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600">Estado del usuario</div>
+          <div style="font-size:13px;color:#0a1a3c;font-weight:600;margin-top:2px">${e(u.estado)}</div>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:6px 32px 0">
+    <h2 style="margin:0 0 12px;font-size:16px;color:#0a1a3c;font-family:Sora,Segoe UI,Arial,sans-serif">Apps core ${isAlta?'dadas de alta':'dadas de baja'} (${apps.length})</h2>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;border:1px solid #d6e0f2;border-radius:10px;overflow:hidden">
+      <thead><tr style="background:#f4f8ff">
+        <th align="left" style="padding:10px 12px;font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;font-family:Segoe UI,Arial,sans-serif">App core</th>
+        <th align="left" style="padding:10px 12px;font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;font-family:Segoe UI,Arial,sans-serif">Cuenta</th>
+        <th align="left" style="padding:10px 12px;font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;font-family:Segoe UI,Arial,sans-serif">Perfil</th>
+        <th align="left" style="padding:10px 12px;font-size:11px;color:#5a6f96;text-transform:uppercase;letter-spacing:0.06em;font-weight:600;font-family:Segoe UI,Arial,sans-serif">Estado</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </td></tr>
+  <tr><td style="padding:24px 32px 28px">
+    <div style="border-top:1px solid #d6e0f2;padding-top:16px;font-size:12px;color:#5a6f96;line-height:1.6">
+      ${isAlta
+        ?'Se han habilitado los accesos a las aplicaciones listadas. El usuario deberá cambiar su contraseña en el primer inicio de sesión.'
+        :'Los accesos a las aplicaciones listadas han sido revocados. Se recomienda eliminar también las cuentas locales en cada sistema y verificar que no queden sesiones activas.'}
+      <br><br>
+      <strong style="color:#0a1a3c">${e(C.co)}</strong> &nbsp;|&nbsp; Documento confidencial de uso interno
+      <br>Emitido el ${fd(today())}
+    </div>
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body></html>`;
+}
+function buildBannerText(u,apps,tipo){
+  const isAlta=tipo=='alta';
+  const lines=[];
+  lines.push(`${C.co} | CONTROL DE ACCESOS`);
+  lines.push('='.repeat(60));
+  lines.push('');
+  lines.push(isAlta?'ALTA DE USUARIO (COMMISSION)':'BAJA DE USUARIO (DECOMMISSION)');
+  lines.push(`Fecha: ${fd(today())}`);
+  lines.push('');
+  lines.push('DATOS DEL USUARIO');
+  lines.push('-'.repeat(60));
+  lines.push(`Nombre:       ${u.nombre}`);
+  lines.push(`Correo:       ${u.correo}`);
+  lines.push(`Puesto:       ${u.puesto}`);
+  lines.push(`Departamento: ${u.depto}`);
+  lines.push(`Estado Rep.:  ${u.estadoRep}`);
+  lines.push(`Tipo:         ${u.tipo}`);
+  lines.push(`Estado:       ${u.estado}`);
+  lines.push('');
+  lines.push(`APPS CORE ${isAlta?'DADAS DE ALTA':'DADAS DE BAJA'} (${apps.length})`);
+  lines.push('-'.repeat(60));
+  apps.forEach((a,i)=>{
+    lines.push(`${i+1}. ${a.app}`);
+    lines.push(`   Cuenta:  ${a.cuenta||'-'}`);
+    lines.push(`   Perfil:  ${a.perfil}`);
+    lines.push(`   Estado:  ${a.estado}`);
+    lines.push(`   Alta:    ${fd(a.fechaAlta)}`);
+    lines.push(`   Revisión:${fd(a.fechaRevision)}`);
+    lines.push('');
+  });
+  lines.push('='.repeat(60));
+  lines.push(isAlta?'Accesos habilitados correctamente.':'Accesos revocados correctamente.');
+  lines.push(`${C.co} - Documento confidencial de uso interno`);
+  return lines.join('\n');
+}
+
 const rdefs=()=>$('#rds').value=='A'?AF:UF;
 function repBuild(){const D=rdefs(),m=$('#rds').value;
  $('#rf').innerHTML=D.map(d=>d[2]=='d'?`<label>${d[1]} (desde)<input type="date" data-k="${d[0]}" data-t="d" data-e="a"></label><label>${d[1]} (hasta)<input type="date" data-k="${d[0]}" data-t="d" data-e="b"></label>`:d[2]=='s'?`<label>${d[1]}<select data-k="${d[0]}" data-t="s" data-m="${d[4]||''}"><option value="">Todos</option>${opt(d[3])}</select></label>`:`<label>${d[1]}<input data-k="${d[0]}" data-t="t" placeholder="Contiene..."></label>`).join('');
