@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' https://cdnjs.cloudflare.com;style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src data: blob:;connect-src https://script.google.com https://script.googleusercontent.com;base-uri 'none'">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <title>Control de Usuarios y Apps Core - ABC2027</title>
@@ -411,7 +411,14 @@ function appColor(name){
 function appCard(app){
   const c=appColor(app.app);
   const initial=String(app.app||'?').trim().charAt(0).toUpperCase();
-  return `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${c.border};border-radius:10px;background:${c.bg}">
+  return `<!--[if mso]>
+<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+  style="mso-fit-shape-to-text:yes;width:298px;v-text-anchor:top;"
+  arcsize="3.4%" fillcolor="${c.bg}" stroke="t" strokecolor="${c.border}" strokeweight="1px">
+<w:anchorlock/>
+<center>
+<![endif]-->
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${c.border};border-radius:10px;background:${c.bg}">
     <tr>
       <td style="padding:10px 12px;vertical-align:middle">
         <table cellpadding="0" cellspacing="0" border="0" width="100%">
@@ -427,7 +434,11 @@ function appCard(app){
         </table>
       </td>
     </tr>
-  </table>`;
+  </table>
+<!--[if mso]>
+</center>
+</v:roundrect>
+<![endif]-->`;
 }
 function buildBannerHTML(u,apps,tipo,opts){
   const isAlta=tipo=='alta';
@@ -448,13 +459,20 @@ function buildBannerHTML(u,apps,tipo,opts){
   /* Bloque de detalle etiqueta/valor */
   const detail=(label,value)=>`<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#5a6f96;font-weight:700;font-family:'Segoe UI',Arial,sans-serif">${label}</div><div style="font-size:13px;color:#0a1a3c;font-weight:600;margin-top:4px;font-family:'Segoe UI',Arial,sans-serif">${e(value||'-')}</div>`;
   return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - ${e(u.nombre)}</title></head>
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - ${e(u.nombre)}</title></head>
 <body style="margin:0;padding:0;background:#eef3fb;font-family:'Segoe UI',Arial,sans-serif;color:#0a1a3c">
 <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef3fb;padding:30px 12px">
 <tr><td align="center">
+<!--[if mso]>
+<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+  style="mso-fit-shape-to-text:yes;width:680px;v-text-anchor:top;"
+  arcsize="2.35%" fillcolor="#ffffff" stroke="f">
+<w:anchorlock/>
+<center>
+<![endif]-->
 <table width="680" cellpadding="0" cellspacing="0" border="0" style="max-width:680px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(11,31,77,0.12)">
 
-  <tr><td style="background:#0b1f4d;padding:22px 32px">
+  <tr><td style="background:#0b1f4d;padding:22px 32px;border-radius:16px 16px 0 0">
     <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
       <td style="color:#ffffff;font-size:17px;font-weight:700;letter-spacing:-0.01em;font-family:Sora,'Segoe UI',Arial,sans-serif">DERMAVAN | Tecnologías de la Información</td>
       <td align="right"><span style="display:inline-block;padding:6px 14px;border-radius:99px;background:${color};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.08em">${isAlta?'ALTA':'BAJA'}</span></td>
@@ -494,6 +512,13 @@ function buildBannerHTML(u,apps,tipo,opts){
   </td></tr>
 
   <tr><td style="padding:14px 32px 0">
+<!--[if mso]>
+<v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+  style="mso-fit-shape-to-text:yes;width:616px;v-text-anchor:top;"
+  arcsize="1.95%" fillcolor="#ffffff" stroke="t" strokecolor="#e1e8f5" strokeweight="1px">
+<w:anchorlock/>
+<center>
+<![endif]-->
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e1e8f5;border-radius:12px;border-collapse:separate;background:#ffffff">
       <tr>
         <td width="50%" style="padding:12px 14px;border-bottom:1px solid #e1e8f5;border-right:1px solid #e1e8f5;vertical-align:top">${detail('Descripción', opts.descripcion||u.nombre)}</td>
@@ -515,6 +540,10 @@ function buildBannerHTML(u,apps,tipo,opts){
         <td colspan="2" style="padding:12px 14px;vertical-align:top">${detail('Nota', opts.nota||'-')}</td>
       </tr>
     </table>
+<!--[if mso]>
+</center>
+</v:roundrect>
+<![endif]-->
   </td></tr>
 
   <tr><td style="padding:24px 32px 28px">
@@ -529,6 +558,10 @@ function buildBannerHTML(u,apps,tipo,opts){
   </td></tr>
 
 </table>
+<!--[if mso]>
+</center>
+</v:roundrect>
+<![endif]-->
 </td></tr>
 </table>
 </body></html>`;
