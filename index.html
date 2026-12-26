@@ -348,10 +348,9 @@ function generateBanner(){
       const m=html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
       const body=m?m[1]:html;
       pv.innerHTML=`<style>
-        #bnPreviewContent table{width:auto;border-collapse:collapse;font-size:inherit;line-height:inherit}
-        #bnPreviewContent th,#bnPreviewContent td{border-bottom:none;padding:0;vertical-align:inherit;text-align:inherit;color:inherit;font-weight:inherit}
+        #bnPreviewContent table{font-size:inherit;line-height:inherit}
+        #bnPreviewContent th,#bnPreviewContent td{border:none;padding:0;vertical-align:baseline;text-align:inherit;color:inherit;font-weight:inherit;background:transparent}
         #bnPreviewContent tr:hover td{background:transparent}
-        #bnPreviewContent .bd{display:inline;padding:0;border-radius:0;font-size:inherit;font-weight:inherit}
       </style>
       <div id="bnPreviewContent" style="background:#eef3fb;color-scheme:light;color:#0a1a3c;padding:16px;border:1px solid var(--ln);border-radius:12px;overflow:auto;max-height:760px;font-family:'Segoe UI',Arial,sans-serif">${body}</div>`;
     };
@@ -393,6 +392,43 @@ function generateBanner(){
   }
   $('#bnOut').scrollIntoView({behavior:'smooth',block:'start'});
 }
+/* Paleta determinista para diferenciar visualmente cada app core */
+function appColor(name){
+  const palettes=[
+    {bg:'#e8f4fd',border:'#0891b2',accent:'#0891b2'},
+    {bg:'#eef2ff',border:'#4f46e5',accent:'#4f46e5'},
+    {bg:'#ecfdf5',border:'#059669',accent:'#059669'},
+    {bg:'#fff7ed',border:'#ea580c',accent:'#ea580c'},
+    {bg:'#fdf2f8',border:'#db2777',accent:'#db2777'},
+    {bg:'#f5f3ff',border:'#7c3aed',accent:'#7c3aed'},
+    {bg:'#fef2f2',border:'#dc2626',accent:'#dc2626'},
+    {bg:'#f0fdfa',border:'#0d9488',accent:'#0d9488'}
+  ];
+  let h=0;
+  for(let i=0;i<name.length;i++) h=((h*31)+name.charCodeAt(i))>>>0;
+  return palettes[h%palettes.length];
+}
+function appCard(app){
+  const c=appColor(app.app);
+  const initial=String(app.app||'?').trim().charAt(0).toUpperCase();
+  return `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${c.border};border-radius:10px;background:${c.bg}">
+    <tr>
+      <td style="padding:10px 12px;vertical-align:middle">
+        <table cellpadding="0" cellspacing="0" border="0" width="100%">
+          <tr>
+            <td width="32" style="width:32px;vertical-align:middle">
+              <div style="width:30px;height:30px;border-radius:8px;background:${c.accent};color:#ffffff;text-align:center;font-size:13px;font-weight:700;line-height:30px;font-family:'Segoe UI',Arial,sans-serif">${e(initial)}</div>
+            </td>
+            <td style="padding-left:10px;vertical-align:middle">
+              <div style="font-size:13px;font-weight:700;color:#0a1a3c;line-height:1.25;font-family:'Segoe UI',Arial,sans-serif">${e(app.app)}</div>
+              <div style="font-size:9px;color:${c.accent};font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-top:3px;font-family:'Segoe UI',Arial,sans-serif">APP CORE</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>`;
+}
 function buildBannerHTML(u,apps,tipo,opts){
   const isAlta=tipo=='alta';
   const color=isAlta?'#12915a':'#d92d3a';
@@ -400,13 +436,17 @@ function buildBannerHTML(u,apps,tipo,opts){
   const sectionTitle=isAlta?'ALTAS (COMMISSION)':'RETIROS (DECOMMISSION)';
   const itemTitle=isAlta?'Alta (Commission) | App core':'Baja (Decommission) | App core';
   const fecha=opts.fechaEfectiva||today();
-  const movimientos=1;
-  const activos=apps.length;
-  const detalle=(label,value)=>`
-    <tr>
-      <td style="padding:3px 0;font-size:12px;color:#5a6f96;font-weight:600;width:170px;vertical-align:top;font-family:'Segoe UI',Arial,sans-serif">${label}:</td>
-      <td style="padding:3px 0;font-size:13px;color:#0a1a3c;vertical-align:top;font-family:'Segoe UI',Arial,sans-serif">${e(value||'-')}</td>
-    </tr>`;
+  /* Apps en cuadrícula 2 columnas */
+  let appsRows='';
+  for(let i=0;i<apps.length;i+=2){
+    const a1=apps[i], a2=apps[i+1];
+    appsRows+='<tr>';
+    appsRows+='<td width="50%" style="padding:0 6px 10px 0;vertical-align:top">'+appCard(a1)+'</td>';
+    appsRows+=(a2?'<td width="50%" style="padding:0 0 10px 6px;vertical-align:top">'+appCard(a2)+'</td>':'<td width="50%"></td>');
+    appsRows+='</tr>';
+  }
+  /* Bloque de detalle etiqueta/valor */
+  const detail=(label,value)=>`<div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#5a6f96;font-weight:700;font-family:'Segoe UI',Arial,sans-serif">${label}</div><div style="font-size:13px;color:#0a1a3c;font-weight:600;margin-top:4px;font-family:'Segoe UI',Arial,sans-serif">${e(value||'-')}</div>`;
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} - ${e(u.nombre)}</title></head>
 <body style="margin:0;padding:0;background:#eef3fb;font-family:'Segoe UI',Arial,sans-serif;color:#0a1a3c">
@@ -416,44 +456,69 @@ function buildBannerHTML(u,apps,tipo,opts){
 
   <tr><td style="background:#0b1f4d;padding:22px 32px">
     <table width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="color:#ffffff;font-size:17px;font-weight:700;letter-spacing:-0.01em;font-family:Sora,Segoe UI,Arial,sans-serif">DERMAVAN | Tecnologías de la Información</td>
-      <td align="right"><span style="display:inline-block;padding:6px 14px;border-radius:99px;background:${color};color:#ffffff;font-size:12px;font-weight:700;letter-spacing:0.05em">${isAlta?'ALTA':'BAJA'}</span></td>
+      <td style="color:#ffffff;font-size:17px;font-weight:700;letter-spacing:-0.01em;font-family:Sora,'Segoe UI',Arial,sans-serif">DERMAVAN | Tecnologías de la Información</td>
+      <td align="right"><span style="display:inline-block;padding:6px 14px;border-radius:99px;background:${color};color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.08em">${isAlta?'ALTA':'BAJA'}</span></td>
     </tr></table>
   </td></tr>
-  <tr><td style="background:${color};height:5px;line-height:0;font-size:0">&nbsp;</td></tr>
+  <tr><td style="background:${color};height:4px;line-height:0;font-size:0">&nbsp;</td></tr>
 
-  <tr><td style="padding:24px 32px 0">
-    <div style="font-size:22px;font-weight:700;color:#0a1a3c;letter-spacing:-0.01em;font-family:Sora,Segoe UI,Arial,sans-serif">${title}</div>
-    <div style="font-size:13px;color:#5a6f96;margin-top:4px;font-family:'Segoe UI',Arial,sans-serif">${movimientos} movimiento(s) | ${activos} activo(s) &ndash; ${fd(fecha)}</div>
-  </td></tr>
-
-  <tr><td style="padding:16px 32px 0">
-    <p style="margin:0 0 10px;font-size:14px;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif">Estimado Equipo:</p>
-    <p style="margin:0;font-size:14px;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif">Les informo los movimientos programados por Tecnologías de la Información. Pedimos tomar las previsiones necesarias según la fecha y el impacto indicados.</p>
+  <tr><td style="padding:26px 32px 0">
+    <div style="font-size:26px;font-weight:700;color:#0a1a3c;letter-spacing:-0.02em;font-family:Sora,'Segoe UI',Arial,sans-serif;line-height:1.2">${title}</div>
+    <div style="font-size:13px;color:#5a6f96;margin-top:8px;font-family:'Segoe UI',Arial,sans-serif">1 movimiento(s) &nbsp;|&nbsp; ${apps.length} activo(s) &nbsp;&ndash;&nbsp; ${fd(fecha)}</div>
   </td></tr>
 
   <tr><td style="padding:20px 32px 0">
-    <div style="font-size:12px;font-weight:700;color:#0b1f4d;letter-spacing:0.08em;text-transform:uppercase;border-bottom:2px solid #d6e0f2;padding-bottom:8px;font-family:'Segoe UI',Arial,sans-serif">${sectionTitle}</div>
-  </td></tr>
-
-  <tr><td style="padding:14px 32px 0">
-    <div style="font-size:14px;font-weight:700;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif">- ${itemTitle}</div>
-    <div style="margin-top:8px;font-size:13px;color:#0a1a3c;line-height:1.8;font-family:'Segoe UI',Arial,sans-serif">${apps.map(a=>'&bull; '+e(a.app)).join('<br>')}</div>
-    <table style="width:100%;margin-top:12px;border-collapse:collapse">
-      ${detalle('Descripción', opts.descripcion||u.nombre)}
-      ${detalle('Fecha efectiva', fd(fecha))}
-      ${detalle('Departamento', u.depto)}
-      ${detalle('Estado de la República', u.estadoRep)}
-      ${detalle('Solicitante', opts.solicitante)}
-      ${detalle('Responsable técnico', opts.responsableTecnico)}
-      ${detalle('Estado', opts.estadoMovimiento)}
-      ${detalle('Impacto', opts.impacto)}
-      ${detalle('Nota', opts.nota||'-')}
+    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr><td style="padding:16px 20px;background:#f4f8ff;border-radius:12px;border-left:4px solid #2457e6">
+        <p style="margin:0 0 6px;font-size:13px;color:#0a1a3c;font-family:'Segoe UI',Arial,sans-serif"><b>Estimado Equipo:</b></p>
+        <p style="margin:0;font-size:13px;color:#3a4a68;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif">Les informo los movimientos programados por Tecnologías de la Información. Pedimos tomar las previsiones necesarias según la fecha y el impacto indicados.</p>
+      </td></tr>
     </table>
   </td></tr>
 
-  <tr><td style="padding:22px 32px 26px">
-    <div style="border-top:1px solid #d6e0f2;padding-top:16px;font-size:13px;color:#5a6f96;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif">
+  <tr><td style="padding:24px 32px 0">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td style="border-bottom:2px solid ${color};padding:0 0 10px 0">
+          <span style="font-size:12px;font-weight:700;color:${color};letter-spacing:0.1em;text-transform:uppercase;font-family:'Segoe UI',Arial,sans-serif">${sectionTitle}</span>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:16px 32px 0">
+    <div style="font-size:14px;font-weight:700;color:#0a1a3c;margin-bottom:12px;font-family:'Segoe UI',Arial,sans-serif">${itemTitle}</div>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0">
+      ${appsRows}
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:14px 32px 0">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e1e8f5;border-radius:12px;border-collapse:separate;background:#ffffff">
+      <tr>
+        <td width="50%" style="padding:12px 14px;border-bottom:1px solid #e1e8f5;border-right:1px solid #e1e8f5;vertical-align:top">${detail('Descripción', opts.descripcion||u.nombre)}</td>
+        <td width="50%" style="padding:12px 14px;border-bottom:1px solid #e1e8f5;vertical-align:top">${detail('Fecha efectiva', fd(fecha))}</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 14px;border-bottom:1px solid #e1e8f5;border-right:1px solid #e1e8f5;vertical-align:top">${detail('Departamento', u.depto)}</td>
+        <td style="padding:12px 14px;border-bottom:1px solid #e1e8f5;vertical-align:top">${detail('Estado de la República', u.estadoRep)}</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 14px;border-bottom:1px solid #e1e8f5;border-right:1px solid #e1e8f5;vertical-align:top">${detail('Solicitante', opts.solicitante)}</td>
+        <td style="padding:12px 14px;border-bottom:1px solid #e1e8f5;vertical-align:top">${detail('Responsable técnico', opts.responsableTecnico)}</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 14px;border-bottom:1px solid #e1e8f5;border-right:1px solid #e1e8f5;vertical-align:top">${detail('Estado', opts.estadoMovimiento)}</td>
+        <td style="padding:12px 14px;border-bottom:1px solid #e1e8f5;vertical-align:top">${detail('Impacto', opts.impacto)}</td>
+      </tr>
+      <tr>
+        <td colspan="2" style="padding:12px 14px;vertical-align:top">${detail('Nota', opts.nota||'-')}</td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:24px 32px 28px">
+    <div style="border-top:1px solid #d6e0f2;padding-top:18px;font-size:13px;color:#5a6f96;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif">
       Si tienes dudas, escríbenos a <a href="mailto:soporteti@dermavan.mx" style="color:#2457e6;text-decoration:none;font-weight:600">soporteti@dermavan.mx</a> o abre un ticket con Tecnologías de la Información.
     </div>
     <div style="margin-top:16px;font-size:13px;color:#0a1a3c;line-height:1.6;font-family:'Segoe UI',Arial,sans-serif">
@@ -484,16 +549,20 @@ function buildBannerText(u,apps,tipo,opts){
   lines.push('');
   lines.push(sectionTitle);
   lines.push(`- ${itemTitle}`);
-  lines.push(`   ${apps.map(a=>a.app).join(', ')}`);
-  lines.push(`   Descripción: ${opts.descripcion||u.nombre}`);
-  lines.push(`   Fecha efectiva: ${fd(fecha)}`);
-  lines.push(`   Departamento: ${u.depto}`);
-  lines.push(`   Estado de la República: ${u.estadoRep}`);
-  lines.push(`   Solicitante: ${opts.solicitante}`);
-  lines.push(`   Responsable técnico: ${opts.responsableTecnico}`);
-  lines.push(`   Estado: ${opts.estadoMovimiento}`);
-  lines.push(`   Impacto: ${opts.impacto}`);
-  lines.push(`   Nota: ${opts.nota||'-'}`);
+  lines.push('');
+  lines.push('APPS CORE:');
+  apps.forEach(a=>lines.push('  • '+a.app));
+  lines.push('');
+  lines.push('DETALLE:');
+  lines.push(`  Descripción: ${opts.descripcion||u.nombre}`);
+  lines.push(`  Fecha efectiva: ${fd(fecha)}`);
+  lines.push(`  Departamento: ${u.depto}`);
+  lines.push(`  Estado de la República: ${u.estadoRep}`);
+  lines.push(`  Solicitante: ${opts.solicitante}`);
+  lines.push(`  Responsable técnico: ${opts.responsableTecnico}`);
+  lines.push(`  Estado: ${opts.estadoMovimiento}`);
+  lines.push(`  Impacto: ${opts.impacto}`);
+  lines.push(`  Nota: ${opts.nota||'-'}`);
   lines.push('');
   lines.push('Si tienes dudas, escríbenos a soporteti@dermavan.mx o abre un ticket con Tecnologías de la Información.');
   lines.push('');
