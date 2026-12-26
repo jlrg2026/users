@@ -132,6 +132,41 @@ async function post(b){const r=await fetch(S.url,{method:'POST',body:JSON.string
 async function call(a,x={}){if(S.demo)return a=='list'?{ok:true,U:S.U,A:S.A}:{ok:true};try{const r=await post({action:a,token:S.tok,...x});if(!r.ok&&(r.error=='auth'||r.error=='locked'))lockNow('Sesión no válida. Vuelve a entrar.');return r}catch(_){return{ok:false,error:'net'}}}
 async function sv(sh,row){const r=await call('save',{sheet:sh,row});if(!r.ok){toast('No se pudo guardar ('+(r.error||'error')+')');return false}const L=sh=='Usuarios'?S.U:S.A,i=L.findIndex(x=>x.id==row.id);i<0?L.push(row):L[i]=row;return true}
 async function rm(sh,id){const r=await call('remove',{sheet:sh,id});if(!r.ok){toast('No se pudo borrar');return false}if(sh=='Usuarios'){S.U=S.U.filter(x=>x.id!=id);S.A=S.A.filter(x=>x.usuarioId!=id)}else S.A=S.A.filter(x=>x.id!=id);return true}
+/* ===== DATOS DEMO ===== */
+const DEMO={
+ U:()=>[
+  {id:'X1',nombre:'Ana García López',correo:'ana.garcia@dermavan.mx',puesto:'Gerente de Mercadotecnia Digital',depto:'Mercadotecnia',estadoRep:'Ciudad de México',tipo:'Empleado',fechaIngreso:'2022-03-15',jefe:'Carlos Martínez',estado:'Activo',notas:''},
+  {id:'X2',nombre:'Carlos Martínez Ruiz',correo:'carlos.martinez@dermavan.mx',puesto:'Director de Mercadotecnia',depto:'Dirección Mercadotecnia',estadoRep:'Ciudad de México',tipo:'Empleado',fechaIngreso:'2020-01-10',jefe:'Director General',estado:'Activo',notas:''},
+  {id:'X3',nombre:'María Rodríguez Sánchez',correo:'maria.rodriguez@dermavan.mx',puesto:'Gerente Regional de Ventas',depto:'Ventas',estadoRep:'Jalisco',tipo:'Empleado',fechaIngreso:'2021-06-01',jefe:'Director de Operaciones',estado:'Activo',notas:''},
+  {id:'X4',nombre:'Juan Pérez Hernández',correo:'juan.perez@dermavan.mx',puesto:'Analista de Informática',depto:'IT',estadoRep:'Ciudad de México',tipo:'Empleado',fechaIngreso:'2023-02-20',jefe:'Gerente de IT',estado:'Activo',notas:''},
+  {id:'X5',nombre:'Laura Sánchez Morales',correo:'laura.sanchez@dermavan.mx',puesto:'Contador',depto:'Finanzas',estadoRep:'Estado de México',tipo:'Empleado',fechaIngreso:'2021-09-15',jefe:'Director de Administración y Finanzas',estado:'Activo',notas:''},
+  {id:'X6',nombre:'Pedro González Díaz',correo:'pedro.gonzalez@dermavan.mx',puesto:'Asesor de Ventas',depto:'Ventas',estadoRep:'Nuevo León',tipo:'Empleado',fechaIngreso:'2023-05-08',jefe:'María Rodríguez Sánchez',estado:'Suspendido',notas:''},
+  {id:'X7',nombre:'Sofía Ramírez Torres',correo:'sofia.ramirez@dermavan.mx',puesto:'Diseñador Sr.',depto:'Mercadotecnia',estadoRep:'Ciudad de México',tipo:'Empleado',fechaIngreso:'2022-11-01',jefe:'Carlos Martínez Ruiz',estado:'Activo',notas:''},
+  {id:'X8',nombre:'Roberto Flores Mendoza',correo:'roberto.flores@dermavan.mx',puesto:'Gerente Médico',depto:'Dirección Médica',estadoRep:'Ciudad de México',tipo:'Empleado',fechaIngreso:'2019-04-22',jefe:'Director Médico',estado:'Baja',notas:'Baja voluntaria'}
+ ],
+ A:()=>[
+  {id:'A1',usuarioId:'X1',app:'CRM Harmony',cuenta:'ana.garcia@dermavan.mx',perfil:'Administrador',estado:'Activo',fechaAlta:plus(-400),fechaRevision:plus(-30),notas:''},
+  {id:'A2',usuarioId:'X1',app:'Power BI PRO',cuenta:'ana.garcia@dermavan.mx',perfil:'Avanzado',estado:'Activo',fechaAlta:plus(-400),fechaRevision:plus(15),notas:''},
+  {id:'A3',usuarioId:'X1',app:'ADOBE Creative Cloud',cuenta:'ana.garcia@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:plus(-300),fechaRevision:plus(120),notas:''},
+  {id:'A4',usuarioId:'X2',app:'Office 365 IPad',cuenta:'carlos.martinez@dermavan.mx',perfil:'Administrador',estado:'Activo',fechaAlta:plus(-800),fechaRevision:plus(-5),notas:''},
+  {id:'A5',usuarioId:'X2',app:'Zoom',cuenta:'carlos.martinez@dermavan.mx',perfil:'Administrador',estado:'Activo',fechaAlta:plus(-800),fechaRevision:plus(200),notas:''},
+  {id:'A6',usuarioId:'X3',app:'Cotizador SAP',cuenta:'maria.rodriguez@dermavan.mx',perfil:'Avanzado',estado:'Activo',fechaAlta:plus(-500),fechaRevision:plus(25),notas:''},
+  {id:'A7',usuarioId:'X3',app:'CRM Harmony',cuenta:'maria.rodriguez@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:plus(-500),fechaRevision:plus(180),notas:''},
+  {id:'A8',usuarioId:'X4',app:'SAP',cuenta:'juan.perez@dermavan.mx',perfil:'Administrador',estado:'Activo',fechaAlta:plus(-200),fechaRevision:plus(90),notas:''},
+  {id:'A9',usuarioId:'X4',app:'Correo Dermavan',cuenta:'juan.perez@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:plus(-200),fechaRevision:plus(90),notas:''},
+  {id:'A10',usuarioId:'X4',app:'Biométrico',cuenta:'juan.perez@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:plus(-200),fechaRevision:plus(90),notas:''},
+  {id:'A11',usuarioId:'X5',app:'Cotizador SAP',cuenta:'laura.sanchez@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:plus(-600),fechaRevision:plus(-60),notas:''},
+  {id:'A12',usuarioId:'X5',app:'Correo Gmail control médico',cuenta:'laura.sanchez@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:plus(-600),fechaRevision:plus(60),notas:''},
+  {id:'A13',usuarioId:'X6',app:'CRM Harmony',cuenta:'pedro.gonzalez@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:plus(-250),fechaRevision:plus(30),notas:''},
+  {id:'A14',usuarioId:'X6',app:'Cotizador SAP',cuenta:'pedro.gonzalez@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:plus(-250),fechaRevision:plus(30),notas:''},
+  {id:'A15',usuarioId:'X7',app:'ADOBE Creative Cloud',cuenta:'sofia.ramirez@dermavan.mx',perfil:'Avanzado',estado:'Activo',fechaAlta:plus(-350),fechaRevision:plus(150),notas:''},
+  {id:'A16',usuarioId:'X7',app:'Elementor PRO',cuenta:'sofia.ramirez@dermavan.mx',perfil:'Avanzado',estado:'Activo',fechaAlta:plus(-350),fechaRevision:plus(150),notas:''},
+  {id:'A17',usuarioId:'X7',app:'Correo Dermavan',cuenta:'sofia.ramirez@dermavan.mx',perfil:'Estándar',estado:'Activo',fechaAlta:plus(-350),fechaRevision:plus(150),notas:''},
+  {id:'A18',usuarioId:'X8',app:'Correo Dermavan',cuenta:'roberto.flores@dermavan.mx',perfil:'Estándar',estado:'Revocado',fechaAlta:plus(-900),fechaRevision:plus(-400),notas:'Revocado por baja'},
+  {id:'A19',usuarioId:'X8',app:'Zoom',cuenta:'roberto.flores@dermavan.mx',perfil:'Estándar',estado:'Revocado',fechaAlta:plus(-900),fechaRevision:plus(-400),notas:'Revocado por baja'}
+ ]
+};
+/* ===== FIN DATOS DEMO ===== */
 function lock(mode,msg){$('#app').hidden=true;$('#lock').hidden=false;const b=$('#lkb'),inp=(id,t,ph)=>`<input id="${id}" type="${t}" placeholder="${ph}" autocomplete="off">`;
  const T={url:['Conecta tu Google Sheet','Pega la URL de la aplicación web de Apps Script (termina en /exec).',inp('lu','url','https://script.google.com/macros/s/AKfycbxs_xrjysZT265QSMxZZrJrk4xjRFMg31j3maXz-vJXgkmPxIIlMD_Degr5faTpVLGaOg/exec')+'<button class="bt" id="go">Conectar</button><button class="lnk" id="demo">Ver demo con datos ficticios</button>'],
  create:['Crea tu contraseña','Primera vez: escribe el código de activación (por defecto ABC2027, ejecuta iniciar en Apps Script) y define una contraseña de 12+ caracteres con mayúscula, minúscula y número.',inp('lc','text','Código de activación (ABC2027)')+inp('p1','password','Contraseña nueva')+inp('p2','password','Confirmar contraseña')+'<button class="bt" id="go">Crear acceso</button>'],
@@ -670,9 +705,9 @@ function secRender(){$('#v-sec').innerHTML=`<div class="hd"><div><h2>Seguridad y
   const re=[];
   for(const a of S.A){if(!a.clave)continue;let p;try{p=await dec(a.clave)}catch(_){continue}re.push({...a,clave:await enc(p,kk.ek)})}
   const btn=$('#spw');btn.disabled=true;btn.textContent='Actualizando...';
-  const r=await call('chpw',{token:S.tok,salt,newToken:kk.t});
+  const r=await call('chpw',{salt,newToken:kk.t});
   btn.disabled=false;btn.textContent='Actualizar contraseña';
-  if(!r.ok)return toast('No se pudo cambiar la contraseña');
+  if(!r.ok)return toast('No se pudo cambiar la contraseña (el backend debe soportar la acción chpw)');
   S.tok=kk.t;S.ek=kk.ek;S.st.salt=salt;
   for(const a of re)await sv('Accesos',a);
   $('#s0').value='';$('#s1').value='';$('#s2').value='';
